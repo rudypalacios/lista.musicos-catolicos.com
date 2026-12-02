@@ -35,9 +35,9 @@ const OPTIONAL_PATTERN = /^\([ \t\n\v\f\r]*([^()]+?)[ \t\n\v\f\r]*\)$/;
 /** Chromatic scale for transposing: flats for the black keys, as the site does */
 const SCALE = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'] as const;
 /**
- * Where the app differs from the public site (the owner asked, 2026-11-08): Cb, Db, Fb, Gb and Ab are shown as
+ * The spelling of the black keys (the owner asked, 2026-11-08; the public site's song.js does the same since its #48): Cb, Db, Fb, Gb and Ab are shown as
  * B, C#, E, F# and G#, Eb as D#, and E#, B# and A# as F, C and Bb. The black keys read C# D# F# G# Bb everywhere, transposing included. Only for what the app
- * draws; what is stored is never rewritten.
+ * draws; what is stored is never rewritten. The golden fixtures hold it as song.js answers.
  */
 const PREFERRED_SPELLING: Readonly<Record<string, string>> = {
     Cb: 'B', Db: 'C#', Fb: 'E', Gb: 'F#', Ab: 'G#', Eb: 'D#', 'E#': 'F', 'B#': 'C', 'A#': 'Bb',

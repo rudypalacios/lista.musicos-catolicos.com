@@ -20,19 +20,6 @@ interface Golden {
     transpositions: { chord: string; shifts: number[]; latin: string[]; english: string[] }[];
 }
 
-/**
- * The one place the app differs from the site on purpose (the owner, 2026-11-08): Cb, Db, Fb, Gb and Ab are shown as
- * B, C#, E, F# and G#, Eb as D#, and E#, B# and A# as F, C and Bb (in Latin Si, Do#, Mi, Fa#, Sol#, Fa, Do, Sib), as a root or as a bass. Everything else must stay the site's.
- */
-const SPELLED: Readonly<Record<string, string>> = {
-    Cb: 'B', Db: 'C#', Fb: 'E', Gb: 'F#', Ab: 'G#', Eb: 'D#', 'E#': 'F', 'B#': 'C', 'A#': 'Bb',
-    Dob: 'Si', Reb: 'Do#', Fab: 'Mi', Solb: 'Fa#', Lab: 'Sol#', Mib: 'Re#', 'Mi#': 'Fa', 'Si#': 'Do', 'La#': 'Sib',
-};
-const appSpelling = (name: string): string => name.replace(/(^|[/(])(Cb|Db|Fb|Gb|Ab|Eb|E#|B#|A#|Dob|Reb|Fab|Solb|Lab|Mib|Mi#|Si#|La#)/g, (_all, lead: string, note: string) => lead + (SPELLED[note] ?? note));
-
-/** What is not a stored (English) chord, like a chord typed in Latin, comes back from `transpose` untouched */
-const spelled = (chord: string, expected: string): string => (/^\(?\s*[A-G]/.test(chord) ? appSpelling(expected) : expected);
-
 const golden = JSON.parse(
     readFileSync(new URL('../fixtures/golden.json', import.meta.url), 'utf8'),
 ) as Golden;
@@ -74,8 +61,8 @@ describe('golden fixtures: chords', () => {
     for (const row of golden.transpositions) {
         it(`transposes ${JSON.stringify(row.chord)} as song.js does`, () => {
             row.shifts.forEach((shift, index) => {
-                assert.equal(transpose(row.chord, shift, 'latin'), spelled(row.chord, row.latin[index] ?? ''), `latin, ${shift}`);
-                assert.equal(transpose(row.chord, shift, 'english'), spelled(row.chord, row.english[index] ?? ''), `english, ${shift}`);
+                assert.equal(transpose(row.chord, shift, 'latin'), row.latin[index] ?? '', `latin, ${shift}`);
+                assert.equal(transpose(row.chord, shift, 'english'), row.english[index] ?? '', `english, ${shift}`);
             });
         });
     }
