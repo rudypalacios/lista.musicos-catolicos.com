@@ -20,7 +20,7 @@
     "typescript": "^5.7.0"
   },
   "dependencies": {
-    "mc-chordpro": "github:rudypalacios/mc-chordpro#8c244a6dee2ca1d0f8d846afa34da0eb8be5d9df",
+    "mc-chordpro": "github:rudypalacios/mc-chordpro#v0.1.0",
     "pdfjs-dist": "^6.4.299",
     "tesseract.js": "^5.1.1"
   }
