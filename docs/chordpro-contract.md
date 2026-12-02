@@ -77,21 +77,22 @@ cases (`npm run fixtures -- ../musicos-catolicos`; the corpus is `scripts/fixtur
 `golden.test.ts` checks the TypeScript against it.
 
 Checked on 2026-12-02 with the public site at `main` (after its #42, #43 and #45): regenerating the fixtures
-changed **nothing**, and all 2 800 tests of Lista pass.
+changed **nothing**, and all 2 800 tests of Lista pass. After its #48 only the transpositions changed (the spelling),
+and Lista's own `transpose` gives the same 4 462 values with no exception.
 
 | Rule | Proven by | Lista | Public site | Admin |
 |---|---|---|---|---|
 | O1 parsing | fixtures: 72 songs, labels | ✅ | ✅ identical | ❌ does not read |
 | O2 chord names | fixtures: 97 chords | ✅ | ✅ identical | ❌ |
-| O3 spelling | Lista's test only (the golden test applies it to the expected values) | ✅ | ❌ writes the flats | ❌ |
-| O4 transposition | fixtures: 97 chords × 23 shifts | ✅ | ✅ identical (except O3) | ❌ |
+| O3 spelling | fixtures: the transpositions of `song.js` (4 462 values) | ✅ | ✅ (its #48) | ❌ |
+| O4 transposition | fixtures: 97 chords × 23 shifts | ✅ | ✅ identical | ❌ |
 | O5 parentheses, end note | fixtures | ✅ | ✅ (since #43) | ❌ |
 | O6 syllables | fixtures: 131 words | ✅ | ✅ identical | ❌ |
 | O7 HTML | fixtures | ✅ | ✅ identical | ❌ |
 | O8 verse numbers | **no test** (CSS) | ✅ | ✅ on screen (#45) and on paper | ❌ |
-| O9 chord-only stanza | **no test** (CSS) | ✅ | ❌ numbered, and on screen the empty row shows | ❌ |
+| O9 chord-only stanza | **no test** (CSS; its #48 was checked in Chromium by hand) | ✅ | ✅ (its #48) | ❌ |
 | O10 print cascade | fixtures: 346 cases | ✅ | ✅ identical | ❌ |
-| O10 print CSS | **no test** (copied by hand) | ✅ | ⚠️ copied; O9 missing | ❌ |
+| O10 print CSS | **no test** (copied by hand) | ✅ | ✅ copied, O9 included | ❌ |
 | O11 copy | unit tests on each side, **not compared** | ✅ | ✅ (#45, `song-copy.js`) | — |
 | I1 capitalise | Lista's tests | ✅ | — | ❌ |
 | I2 Latin → English | fixtures for `english()`; importer tests | ✅ | ✅ in the parser's chords only | ❌ |
@@ -102,11 +103,11 @@ changed **nothing**, and all 2 800 tests of Lista pass.
 
 Differences to close (Lista's behaviour wins):
 
-1. **O3, spelling.** Public site: `Chord.php` and `song.js` (the transposition table `SCALE` and the display).
-   The golden test of Lista already carries the exception (`SPELLED`); it disappears once the public site agrees.
-2. **O9, chord-only stanza.** Public site: `site.css`, on screen and in `@media print`.
-3. **The admin writes with none of I1 to I5** and shows none of O1 to O10: it cannot preview a song, and two
+1. **The admin writes with none of I1 to I5 and shows none of O1 to O10:** it cannot preview a song, and two
    people can store the same lyrics differently depending on where they typed it.
+
+(Closed on 2026-12-02: **O3**, spelling, and **O9**, the chord-only stanza, in the public site's #48; Lista's golden test no
+longer carries an exception for the spelling.)
 
 Not proven, so liable to drift without anyone noticing:
 

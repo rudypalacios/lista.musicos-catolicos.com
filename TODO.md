@@ -19,8 +19,7 @@ The owner's decision (2026-12-02): Lista's behaviour decides, and the public sit
 are in `docs/chordpro-contract.md` (input and output, what proves each, what differs). Phases:
 
 - [x] **1. The contract written**, and checked: the fixtures regenerated against the public site's `main` change nothing.
-- [ ] **2. The public site to Lista's rules** (its PRs): spelling `Cb Db Fb Gb Ab Eb E# B# A#` in `Chord.php` and `song.js`; the chord-only
-      stanza (no number, no empty row of text) in `site.css`, on screen and on paper; then the golden test drops its `SPELLED` exception.
+- [x] **2. The public site to Lista's rules:** done in its #48 (spelling in `song.js`; the chord-only stanza in `site.css`, on screen and on paper); the golden test no longer has a `SPELLED` exception.
 - [ ] **3. The admin**: a preview and validation with the public site's PHP (how it is shared is open: Composer or a copy), then
       the input rules (I1 to I3 and I5 of the contract) when a song is saved or pasted. Importing from a PDF or a photo (I4) is left out for now (the owner, 2026-12-02).
 - [ ] **4. What is not proven yet:** the CSS (a few cases drawn in Chromium), the input rules (`entrada.json` made from Lista's tests),
