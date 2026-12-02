@@ -14,7 +14,7 @@ import { createChordSheet } from './chord-sheet.ts';
 import { chooseDialog } from './confirm-dialog.ts';
 import { createLyricsToolbar } from './lyrics-toolbar.ts';
 import { createTagField } from './tag-field.ts';
-import { convertPastedSheet } from '../importer.ts';
+import { convertPastedSheet } from 'mc-chordpro/importer';
 import type { Song } from '../data/types.ts';
 import { h, link, setSheet } from '../dom.ts';
 import { icon } from '../icons.ts';

@@ -1,3 +1,4 @@
+import { MASS_PART_NAMES, plain, type MassPartNames } from 'mc-chordpro/mass-parts';
 import type { PartDef } from './data/types.ts';
 
 /**
@@ -10,17 +11,7 @@ import type { PartDef } from './data/types.ts';
  * (`massSections`) and what the importer reads names against. These ids are stored inside the songs of the lists
  * that exist: never rename or remove one.
  */
-export interface MassPart {
-    id: string;
-    /** What the app shows */
-    name: string;
-    aliases: readonly string[];
-    /**
-     * The words are fixed by the liturgy (Gloria, Santo, Padre nuestro…), so what follows the
-     * part's name on a sheet is the musical setting or its author ("Misa Rítmica Mejía"), not a
-     * title. For the others (entrada, ofertorio, comunión…) it is the title of the song.
-     */
-    fixedText?: true;
+export interface MassPart extends MassPartNames {
     /** The tag a song carries to be offered first for this part (the picker filters by it) */
     tag: string;
     /** The Mass can be celebrated without a song here (the template shows the slot as optional) */
@@ -29,54 +20,42 @@ export interface MassPart {
     note?: string;
 }
 
-export const MASS_PARTS: readonly MassPart[] = [
-    { id: 'entrada', tag: 'Entrada', name: 'Canto de entrada', aliases: ['entrada', 'canto de entrada', 'antifona de entrada'] },
-    {
-        id: 'senor-ten-piedad', tag: 'Señor ten piedad',
-        name: 'Señor, ten piedad',
-        aliases: ['senor ten piedad', 'piedad kyrie', 'kyrie', 'piedad', 'acto penitencial'], fixedText: true },
-    { id: 'gloria', tag: 'Gloria', name: 'Gloria', aliases: ['gloria'], fixedText: true },
-    { id: 'salmo', tag: 'Salmo', name: 'Salmo responsorial', aliases: ['salmo responsorial', 'salmo'], optional: true },
-    {
-        id: 'aclamacion', tag: 'Aclamación',
-        name: 'Aclamación antes del Evangelio',
-        aliases: ['aclamacion antes del evangelio', 'aclamacion al evangelio', 'aclamacion', 'aleluya'],
-    },
-    {
-        id: 'ofertorio', tag: 'Ofertorio',
-        name: 'Ofertorio',
-        aliases: [
-            'presentacion de las ofrendas', 'presentacion de ofrendas', 'presentacion de dones',
-            'preparacion de los dones', 'ofertorio', 'ofrendas',
-        ],
-    },
-    { id: 'santo', tag: 'Santo', name: 'Santo', aliases: ['santo'], fixedText: true },
-    {
-        id: 'memorial', tag: 'Memorial',
-        name: 'Aclamación memorial',
-        aliases: ['aclamacion despues de la consagracion', 'aclamacion memorial', 'memorial'],
-        fixedText: true,
+/** What Lista adds to a part of the Mass, by its id: the tag a song carries for it, whether the Mass can do without it, a tooltip */
+const EXTRAS: Readonly<Record<string, Pick<MassPart, 'tag' | 'optional' | 'note'>>> = {
+    'entrada': { tag: 'Entrada' },
+    'senor-ten-piedad': { tag: 'Señor ten piedad' },
+    'gloria': { tag: 'Gloria' },
+    'salmo': { tag: 'Salmo', optional: true },
+    'aclamacion': { tag: 'Aclamación' },
+    'ofertorio': { tag: 'Ofertorio' },
+    'santo': { tag: 'Santo' },
+    'memorial': {
+        tag: 'Memorial',
         optional: true,
         note: 'La canta la asamblea justo después de la consagración, cuando el sacerdote dice «Este es el Misterio de la fe». Por ejemplo: «Anunciamos tu muerte, proclamamos tu resurrección, ¡ven, Señor Jesús!».',
     },
-    { id: 'amen', tag: 'Amén', name: 'Amén', aliases: ['gran amen', 'amen'], fixedText: true, optional: true },
-    { id: 'padre-nuestro', tag: 'Padre nuestro', name: 'Padre nuestro', aliases: ['padre nuestro'], fixedText: true },
-    {
-        id: 'paz', tag: 'Paz',
-        name: 'Rito de la paz',
-        aliases: ['rito de la paz', 'saludo de paz', 'canto de paz', 'paz'],
+    'amen': { tag: 'Amén', optional: true },
+    'padre-nuestro': { tag: 'Padre nuestro' },
+    'paz': {
+        tag: 'Paz',
         optional: true,
         note: 'No es parte de la misa: el Misal no prescribe un canto para el saludo de la paz, aunque en algunas parroquias se incluye.',
     },
-    { id: 'cordero', tag: 'Cordero de Dios', name: 'Cordero de Dios', aliases: ['cordero de dios', 'cordero'], fixedText: true },
-    { id: 'comunion', tag: 'Comunión', name: 'Canto de comunión', aliases: ['canto de comunion', 'comunion'] },
-    { id: 'accion-de-gracias', tag: 'Acción de gracias', name: 'Acción de gracias', aliases: ['accion de gracias'], optional: true },
-    {
-        id: 'salida', tag: 'Salida',
-        name: 'Canto de salida',
-        aliases: ['canto de salida', 'canto final', 'despedida', 'salida', 'final'],
-    },
-];
+    'cordero': { tag: 'Cordero de Dios' },
+    'comunion': { tag: 'Comunión' },
+    'accion-de-gracias': { tag: 'Acción de gracias', optional: true },
+    'salida': { tag: 'Salida' },
+};
+
+/** The names (id, name, aliases, fixedText) are the shared package's, which reads sheet headers against them; the rest is Lista's */
+export const MASS_PARTS: readonly MassPart[] = MASS_PART_NAMES.map((part) => {
+    const extra = EXTRAS[part.id];
+    if (extra === undefined) {
+        throw new Error(`The Mass part "${part.id}" has no entry in EXTRAS`);
+    }
+
+    return { ...part, ...extra };
+});
 
 /** The tag of a section of the Mass, by its id ("entrada" → "Entrada"); undefined for any other */
 export function massTag(id: string): string | undefined {
@@ -93,12 +72,4 @@ export function massSections(): PartDef[] {
     }));
 }
 
-/** Lower case, no accents, single spaces: how names are compared */
-export function plain(text: string): string {
-    return text
-        .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '')
-        .toLowerCase()
-        .replace(/[^a-z0-9ñ]+/g, ' ')
-        .trim();
-}
+export { plain };

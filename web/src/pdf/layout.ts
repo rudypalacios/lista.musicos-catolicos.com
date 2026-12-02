@@ -11,7 +11,7 @@
  * canvas to measure letters with, the tests a table.
  */
 import { syllableStarts } from 'mc-chordpro/chordpro/syllable-starts';
-import { isChordLine } from '../importer.ts';
+import { isChordLine } from 'mc-chordpro/importer';
 
 /** One piece of text on a page: what pdf.js calls a text item, in points, y growing upwards */
 export interface TextItem {
