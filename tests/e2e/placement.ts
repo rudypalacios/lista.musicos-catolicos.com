@@ -1,5 +1,5 @@
 /**
- * Browser test of where a chord lands when it is put on a syllable of the editor's preview (docs/chordpro-contract.md, I1 and I2),
+ * Browser test of where a chord lands when it is put on a syllable of the editor's preview (mc-chordpro, docs/chordpro-contract.md, I1 and I2),
  * and of the text coming back whole after it is saved: a chord at the start and at the end of a line, on a word with accents and
  * "ñ", two on one line, on a line that has chords already; taking one out; and the text saved, reloaded and read again byte for
  * byte (blank lines, directives, a chord with a bass, lines of every kind).

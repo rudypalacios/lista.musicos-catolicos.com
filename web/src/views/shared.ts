@@ -3,7 +3,7 @@ import { h, setSheet } from '../dom.ts';
 import { icon } from '../icons.ts';
 import { readChords, readNotation, saveChords } from '../prefs.ts';
 import { planSheet } from '../print/plan.ts';
-import type { PrintVersion } from '../print/layout.ts';
+import type { PrintVersion } from 'mc-chordpro/print/layout';
 import { printPlans } from '../print/print.ts';
 import { matchRoute, paths } from '../router.ts';
 import { asSong, bySection, copyNote, countLabel, keyOf, readingOrder, updatedLabel, type Row, type SharedList } from '../shared-model.ts';

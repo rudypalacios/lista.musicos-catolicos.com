@@ -16,9 +16,9 @@
  * Sib, FA#), "A-" for minor, parentheses around a chord. The ChordPro parser itself never does
  * that (musicos-catolicos is the reference for it); only this importer reads sloppy input.
  */
-import { english } from './chordpro/chord.ts';
-import { SPACE_WIDTH, textWidth } from './chordpro/glyph-width.ts';
-import { syllableStarts } from './chordpro/syllable-starts.ts';
+import { english } from 'mc-chordpro/chordpro/chord';
+import { SPACE_WIDTH, textWidth } from 'mc-chordpro/chordpro/glyph-width';
+import { syllableStarts } from 'mc-chordpro/chordpro/syllable-starts';
 import { MASS_PARTS, plain } from './mass.ts';
 
 export interface Imported {

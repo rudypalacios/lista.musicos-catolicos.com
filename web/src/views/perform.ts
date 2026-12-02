@@ -5,7 +5,7 @@ import type { Setlist, SetlistItem, Song } from '../data/types.ts';
 import { draftTag, h, link } from '../dom.ts';
 import { icon } from '../icons.ts';
 import { printSong } from '../print/jobs.ts';
-import type { PrintVersion } from '../print/layout.ts';
+import type { PrintVersion } from 'mc-chordpro/print/layout';
 import { barFoldPoint, nextFold, type FoldState } from '../fold.ts';
 import { readKeepAwake } from '../prefs.ts';
 import { todayKeys } from '../today-keys.ts';

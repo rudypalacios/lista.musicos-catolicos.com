@@ -1,4 +1,4 @@
-import { parse } from './chordpro/parser.ts';
+import { parse } from 'mc-chordpro/chordpro/parser';
 import { plain } from './mass.ts';
 import type { Setlist, Song } from './data/types.ts';
 

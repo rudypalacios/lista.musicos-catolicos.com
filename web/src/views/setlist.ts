@@ -1,13 +1,13 @@
 import type { App } from '../app.ts';
-import { transpose } from '../chordpro/chord.ts';
-import { parse, songKey } from '../chordpro/parser.ts';
+import { transpose } from 'mc-chordpro/chordpro/chord';
+import { parse, songKey } from 'mc-chordpro/chordpro/parser';
 import { LIMITS, type PartDef, type Setlist, type SetlistItem, type Song } from '../data/types.ts';
 import { inListOrder, itemsOfPart, moveOptions, partName, positionInList, strayItems, visibleParts } from '../data/setlists.ts';
 import { attachLongPressDrag, dragHintPending, markDragHintSeen, type LongPressDrag } from '../drag-reorder.ts';
 import { draftTag, h } from '../dom.ts';
 import { icon, type IconName } from '../icons.ts';
 import { printList, printSong } from '../print/jobs.ts';
-import type { PrintVersion } from '../print/layout.ts';
+import type { PrintVersion } from 'mc-chordpro/print/layout';
 import { readNotation } from '../prefs.ts';
 import { paths } from '../router.ts';
 import { showToast, showUndoToast } from '../toast.ts';

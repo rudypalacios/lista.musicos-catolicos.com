@@ -1,5 +1,5 @@
 import type { App } from './app.ts';
-import { transposeBody } from './chordpro/transpose-body.ts';
+import { transposeBody } from 'mc-chordpro/chordpro/transpose-body';
 import type { Song } from './data/types.ts';
 import { nearestShift } from './keys.ts';
 import { todayKeys } from './today-keys.ts';

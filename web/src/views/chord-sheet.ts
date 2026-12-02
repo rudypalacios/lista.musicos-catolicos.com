@@ -12,8 +12,8 @@
  * being built. Opening a syllable that has a chord marks the first, so a note touched now starts a chord from zero; the handle
  * pulled up loads the chord into the builder instead, to change a piece of it and keep the rest.
  */
-import { latin, type Notation } from '../chordpro/chord.ts';
-import * as chordBuilder from '../chordpro/chord-builder.ts';
+import { latin, type Notation } from 'mc-chordpro/chordpro/chord';
+import * as chordBuilder from 'mc-chordpro/chordpro/chord-builder';
 import { h } from '../dom.ts';
 import { icon } from '../icons.ts';
 import { levelsOf, pickLevel, velocityOf, type Sample } from '../sheet-detents.ts';

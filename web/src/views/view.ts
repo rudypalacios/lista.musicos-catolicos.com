@@ -7,7 +7,7 @@ import { paths } from '../router.ts';
 import { writeKeyToSong } from '../transpose-song.ts';
 import { screenKeeper } from '../wakelock.ts';
 import { songHeading, type SongHeading } from '../song-heading.ts';
-import type { PrintVersion } from '../print/layout.ts';
+import type { PrintVersion } from 'mc-chordpro/print/layout';
 import { printSong } from '../print/jobs.ts';
 import { createAddToList } from './add-to-list.ts';
 import { deleteSongAfterAsking } from './delete-song.ts';

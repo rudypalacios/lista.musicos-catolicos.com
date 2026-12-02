@@ -1,6 +1,6 @@
-import { transpose, type Notation } from '../chordpro/chord.ts';
-import { parse, songKey } from '../chordpro/parser.ts';
-import { sheetHtml } from '../chordpro/sheet.ts';
+import { transpose, type Notation } from 'mc-chordpro/chordpro/chord';
+import { parse, songKey } from 'mc-chordpro/chordpro/parser';
+import { sheetHtml } from 'mc-chordpro/chordpro/sheet';
 import type { Song } from '../data/types.ts';
 import { authorLine, h, setSheet } from '../dom.ts';
 import { icon } from '../icons.ts';

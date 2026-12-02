@@ -1,4 +1,4 @@
-import type { PrintVersion } from './layout.ts';
+import type { PrintVersion } from 'mc-chordpro/print/layout';
 import type { Setlist, Song } from '../data/types.ts';
 import { readNotation } from '../prefs.ts';
 import { todayKeys } from '../today-keys.ts';

@@ -4,9 +4,9 @@
  * key it has there. It is made on the device from what it holds, so it works with no connection. Pure: the download itself is
  * `download.ts`.
  */
-import type { Notation } from './chordpro/chord.ts';
-import { transpose } from './chordpro/chord.ts';
-import { parse, songKey } from './chordpro/parser.ts';
+import type { Notation } from 'mc-chordpro/chordpro/chord';
+import { transpose } from 'mc-chordpro/chordpro/chord';
+import { parse, songKey } from 'mc-chordpro/chordpro/parser';
 import { itemsOfPart, visibleParts } from './data/setlists.ts';
 import type { Setlist, Song } from './data/types.ts';
 

@@ -10,8 +10,7 @@
     "typecheck": "tsc -p web/tsconfig.json --noEmit && tsc -p web/tsconfig.sw.json --noEmit && tsc -p scripts/tsconfig.json --noEmit",
     "test": "node --test \"web/test/**/*.test.ts\"",
     "check": "npm run typecheck && npm test",
-    "e2e": "node tests/e2e/offline.ts && node tests/e2e/guest.ts && node tests/e2e/signup.ts && node tests/e2e/google.ts && node tests/e2e/gate.ts && node tests/e2e/account.ts && node tests/e2e/songs.ts && node tests/e2e/format.ts && node tests/e2e/chords.ts && node tests/e2e/leave.ts && node tests/e2e/listen.ts && node tests/e2e/refresh.ts && node tests/e2e/copy.ts && node tests/e2e/draft.ts && node tests/e2e/mytone.ts && node tests/e2e/split.ts && node tests/e2e/setlists.ts && node tests/e2e/settings.ts && node tests/e2e/sheets.ts && node tests/e2e/pull.ts && node tests/e2e/drag.ts && node tests/e2e/print.ts && node tests/e2e/install.ts && node tests/e2e/pdf.ts && node tests/e2e/photo.ts && node tests/e2e/share.ts && node tests/e2e/import-list.ts && node tests/e2e/update.ts && node tests/e2e/consistency.ts && node tests/e2e/escaping.ts && node tests/e2e/transposition.ts && node tests/e2e/paste.ts && node tests/e2e/placement.ts",
-    "fixtures": "node scripts/fixtures/generate.ts"
+    "e2e": "node tests/e2e/offline.ts && node tests/e2e/guest.ts && node tests/e2e/signup.ts && node tests/e2e/google.ts && node tests/e2e/gate.ts && node tests/e2e/account.ts && node tests/e2e/songs.ts && node tests/e2e/format.ts && node tests/e2e/chords.ts && node tests/e2e/leave.ts && node tests/e2e/listen.ts && node tests/e2e/refresh.ts && node tests/e2e/copy.ts && node tests/e2e/draft.ts && node tests/e2e/mytone.ts && node tests/e2e/split.ts && node tests/e2e/setlists.ts && node tests/e2e/settings.ts && node tests/e2e/sheets.ts && node tests/e2e/pull.ts && node tests/e2e/drag.ts && node tests/e2e/print.ts && node tests/e2e/install.ts && node tests/e2e/pdf.ts && node tests/e2e/photo.ts && node tests/e2e/share.ts && node tests/e2e/import-list.ts && node tests/e2e/update.ts && node tests/e2e/consistency.ts && node tests/e2e/escaping.ts && node tests/e2e/transposition.ts && node tests/e2e/paste.ts && node tests/e2e/placement.ts"
   },
   "devDependencies": {
     "@tesseract.js-data/spa": "^1.0.0",
@@ -21,6 +20,7 @@
     "typescript": "^5.7.0"
   },
   "dependencies": {
+    "mc-chordpro": "github:rudypalacios/mc-chordpro#5f4dc8f35baa23cdf7baec44c928eec532d9b292",
     "pdfjs-dist": "^6.4.299",
     "tesseract.js": "^5.1.1"
   }
