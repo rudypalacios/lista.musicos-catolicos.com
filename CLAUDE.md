@@ -14,10 +14,19 @@ change them** unless the owner asks for it in that session; if a task seems to n
 Read that file before touching any screen, and keep its standards (identical on every device, no
 font-drawn marks, `rem` spacing) in everything else.
 
-## Source of truth: musicos-catolicos
+## Source of truth: Lista's behaviour, written in `docs/chordpro-contract.md`
 
-The public site (`rudypalacios/musicos-catolicos`) owns how a song is read, shown and printed.
-This app must behave the same:
+**The owner's decision (2026-12-02): Lista's behaviour decides how a song is written, read, sung and printed; the public site
+(`musicos-catolicos`) and the admin (`mc.musicos-catolicos`) are brought to it.** The rules, and what proves each one, are in
+`docs/chordpro-contract.md`: read it before changing how a song is read or shown, and change it in the same PR as the rule. The rest
+of this section was written when the public site was the reference for parsing: its facts about *how the code is ported and checked* still
+hold, but "propose before diverging" now runs the other way (a change to a rule is proposed to the owner, written in the contract, and then
+carried to the other two places).
+
+### How the port is checked
+
+The public site (`rudypalacios/musicos-catolicos`) draws a song on the server, and its PHP must give what this app gives (the
+contract says where it does not yet). Until the public site is brought to every rule, the port is checked against it:
 
 - ChordPro parsing (`ChordPro.php`), chord names, Latin/English notation and transposition
   (`Chord.php`, `song.js`), syllable underline (`Syllable.php`) and the print cascade

@@ -27,6 +27,7 @@ Offline-first PWA to plan the music of a Mass. Private for now, built to be fold
 | `web/src/print/` | Printing: `layout.ts` (the `PrintLayout.php` cascade, ported as it is), `plan.ts` (what a page prints: header, musical data, key), `print.ts` (fills `#print-root`, names the PDF after the song or list, and calls `window.print()`), `jobs.ts` (print a song or a whole list, in the key it is seen in), `print.css` (copied from the public site's print rules) |
 | `web/fonts/` | The fonts the public site prints with (Atkinson Hyperlegible, Bricolage Grotesque; OFL), served from this origin so a printout looks the same and works offline; Bricolage is also the name of Músicos Católicos on the welcome |
 | `web/brand/`, `web/src/views/brand.ts` | The mark of Músicos Católicos (the ring with a cross of the public site's header): `brand.ts` draws it in the welcome, `brand/icon.svg` is the source of the icons in `public/` (192, 512, apple-touch, favicons) |
+| `docs/chordpro-contract.md` | The contract: the rules of writing and reading a song that Lista, the public site and the admin must share, and what proves each one |
 | `web/test/` | Unit tests of the client (`node --test`); `fixtures/golden.json` is what the PHP answered |
 | `scripts/` | The build, and `fixtures/` that regenerates the golden file from musicos-catolicos (parser, chords, syllables and the print cascade) |
 | `src/` | PHP: `Http/` (actions, middleware), `Auth/`, `Sync/` (songs, setlists, the shared change counter and the combined feed), `Database/` |
