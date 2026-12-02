@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { alreadyHave, bytesLabel, firstOfBatch, footOf, heldSong, pagesLabel, readingLabel, readingPercent, repeatedInBatch, sizeLabel, suggestedTitle } from '../src/import-review.ts';
-import { attentionOf } from '../src/importer.ts';
+import { attentionOf } from 'mc-chordpro/importer';
 
 describe('sizeLabel', () => {
     it('counts chords and lines, in the singular too', () => {

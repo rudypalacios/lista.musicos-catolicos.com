@@ -11,7 +11,7 @@ import { defaultTitle } from '../data/setlists.ts';
 import { today } from '../dates.ts';
 import { rememberTemplate } from '../last-template.ts';
 import { showToast, showUndoToast } from '../toast.ts';
-import { attentionOf, importMany, type Imported } from '../importer.ts';
+import { attentionOf, importMany, type Imported } from 'mc-chordpro/importer';
 import type { OcrProgress } from '../ocr/read.ts';
 import { sameTag, tagsInUse } from '../data/tags.ts';
 import { MASS_PARTS, massTag } from '../mass.ts';

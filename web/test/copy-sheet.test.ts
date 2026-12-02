@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { chordsAboveRows, chordsAboveText, type CopiedBlock } from '../src/copy-sheet.ts';
-import { convertPastedSheet } from '../src/importer.ts';
+import { convertPastedSheet } from 'mc-chordpro/importer';
 
 const line = (...pieces: [string | null, string][]) => ({ segments: pieces.map(([chord, text]) => ({ chord, text })) });
 

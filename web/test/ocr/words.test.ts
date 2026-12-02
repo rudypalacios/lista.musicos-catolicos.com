@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { importMany } from '../../src/importer.ts';
+import { importMany } from 'mc-chordpro/importer';
 import { chordAlphabet, ocrToText, repairChord, tiltOf, type OcrWord } from '../../src/ocr/words.ts';
 import type { Measure } from '../../src/pdf/layout.ts';
 

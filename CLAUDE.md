@@ -45,7 +45,7 @@ contract says where it does not yet). Until the public site is brought to every 
 - Chords are stored in English notation, shown in Latin by default. Minor written as `A-` or
   Latin uppercase (`SOL`, `MIm`) is normalised only by the importer, never by the parser. A chord typed
   with a lowercase letter (`[c]`, `[am]`) is capitalised by the editor when it previews and saves
-  (`web/src/chordpro/capitalise.ts`), also not by the parser.
+  (`capitalise.ts` of `mc-chordpro`), also not by the parser.
 - A list carries its own sections (`Setlist.parts`; the code says "part", the person reads "sección"); the Mass is a
   template like any other (made by the app the first time, with a fixed id: `MISA_ID` in `data/templates.ts`; its sections are
   `massSections` in `mass.ts`, whose ids are inside the owner's lists: never rename them). A list copies the sections of a

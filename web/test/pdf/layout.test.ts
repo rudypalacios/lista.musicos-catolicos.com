@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { importChordsOverLyrics, importMany } from '../../src/importer.ts';
+import { importChordsOverLyrics, importMany } from 'mc-chordpro/importer';
 import { pageToText, pagesToText, syllableStarts, type Measure, type TextItem } from '../../src/pdf/layout.ts';
 
 /** Letters of a proportional font: narrow ones, wide ones, the rest (ratios are all that count) */
