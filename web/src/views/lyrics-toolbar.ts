@@ -1,5 +1,5 @@
-import type { CaseMode } from '../chordpro/letter-case.ts';
-import type { InsertKind } from '../chordpro/insert.ts';
+import type { CaseMode } from 'mc-chordpro/chordpro/letter-case';
+import type { InsertKind } from 'mc-chordpro/chordpro/insert';
 import { h } from '../dom.ts';
 
 export interface LyricsToolbarOptions {

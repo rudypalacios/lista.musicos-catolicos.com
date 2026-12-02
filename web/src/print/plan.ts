@@ -1,8 +1,8 @@
-import { transpose, type Notation } from '../chordpro/chord.ts';
-import { parse, songKey, type Sheet } from '../chordpro/parser.ts';
+import { transpose, type Notation } from 'mc-chordpro/chordpro/chord';
+import { parse, songKey, type Sheet } from 'mc-chordpro/chordpro/parser';
 import { inListOrder, partName } from '../data/setlists.ts';
 import type { Setlist, SetlistItem, Song } from '../data/types.ts';
-import { printLayout, type PrintLayoutName, type PrintVersion } from './layout.ts';
+import { printLayout, type PrintLayoutName, type PrintVersion } from 'mc-chordpro/print/layout';
 
 /** A line of the musical data under the title ("Tono" Sol) */
 export interface NoteItem {

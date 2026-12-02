@@ -14,11 +14,12 @@ change them** unless the owner asks for it in that session; if a task seems to n
 Read that file before touching any screen, and keep its standards (identical on every device, no
 font-drawn marks, `rem` spacing) in everything else.
 
-## Source of truth: Lista's behaviour, written in `docs/chordpro-contract.md`
+## Source of truth: Lista's behaviour, written in the contract of `mc-chordpro`
 
 **The owner's decision (2026-12-02): Lista's behaviour decides how a song is written, read, sung and printed; the public site
 (`musicos-catolicos`) and the admin (`mc.musicos-catolicos`) are brought to it.** The rules, and what proves each one, are in
-`docs/chordpro-contract.md`: read it before changing how a song is read or shown, and change it in the same PR as the rule. The rest
+the contract of the shared package `rudypalacios/mc-chordpro` (`docs/chordpro-contract.md`, also in `node_modules/mc-chordpro/docs/`): read it before changing how a song is read or shown, and change it there in the same change as the rule.
+**The code that applies those rules (parser, chords and transposition, the lyrics HTML, syllables, the editor's pure rules, the print cascade) lives in `mc-chordpro`, not here** (`web/src/` imports it as `mc-chordpro/chordpro/parser` and so on, pinned to a commit in `package.json`): a change to a rule is a PR there, then a new pin here. The rest
 of this section was written when the public site was the reference for parsing: its facts about *how the code is ported and checked* still
 hold, but "propose before diverging" now runs the other way (a change to a rule is proposed to the owner, written in the contract, and then
 carried to the other two places).
@@ -38,9 +39,8 @@ contract says where it does not yet). Until the public site is brought to every 
 - **The editor's preview is drawn another way (the owner asked, 2026-11-24):** to put a chord on a syllable by touching it, the preview cuts every line at its syllables and gives each a slot for its chord, empty where it has none (`chordpro/edit-sheet.ts`, which still draws through `sheetHtml`; `chordpro/places.ts` says where each place is in the text). Only the editor's preview: reading, singing, sharing and print draw with `sheetHtml` as they are, and the golden fixtures stay the site's.
 - If something there can be better, **propose it to the owner for approval** before diverging;
   never change the behaviour on your own. When the public site changes, regenerate the fixtures
-  (`npm run fixtures -- ../musicos-catolicos`) and read the diff.
-- Ported so far: parser, chords and transposition, the lyrics HTML and the syllable splitter
-  (`web/src/chordpro/`), and the print cascade (`web/src/print/layout.ts`). The note at the end of a line and the
+  (`npm run fixtures -- ../musicos-catolicos`, run in `mc-chordpro`) and read the diff.
+- Ported so far (all in `mc-chordpro`: `src/chordpro/` and `src/print/layout.ts`): parser, chords and transposition, the lyrics HTML and the syllable splitter, and the print cascade. The note at the end of a line and the
   chord in parentheses (phase 7) come from the public site's PR #43.
 - Chords are stored in English notation, shown in Latin by default. Minor written as `A-` or
   Latin uppercase (`SOL`, `MIm`) is normalised only by the importer, never by the parser. A chord typed

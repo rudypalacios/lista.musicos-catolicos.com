@@ -1,5 +1,5 @@
 /**
- * Browser test of the one thing the contract (docs/chordpro-contract.md) promises: the same song reads the same wherever it is
+ * Browser test of the one thing the contract (mc-chordpro, docs/chordpro-contract.md) promises: the same song reads the same wherever it is
  * drawn. One song with every feature (an intro of chords, a note at the end of a line, a plain line, a chord in parentheses, a
  * chord with a bass, a chorus, a bridge, a stanza with a label of its own ("Solista"), chords the app spells another way) is drawn by the
  * editor's preview, the song page (on a phone, a tablet and a wide screen), singing, the page of a shared link and the paper, and

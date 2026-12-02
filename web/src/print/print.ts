@@ -1,6 +1,6 @@
 import './print.css';
-import { transpose } from '../chordpro/chord.ts';
-import { sheetHtml } from '../chordpro/sheet.ts';
+import { transpose } from 'mc-chordpro/chordpro/chord';
+import { sheetHtml } from 'mc-chordpro/chordpro/sheet';
 import { h, setSheet } from '../dom.ts';
 import type { SheetPlan } from './plan.ts';
 

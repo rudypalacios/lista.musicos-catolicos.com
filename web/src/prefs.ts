@@ -2,7 +2,7 @@
  * Preferences of this device (localStorage, which may be blocked: then they last for the visit).
  * Notation uses the same key as the public site, so the habit carries over.
  */
-import type { Notation } from './chordpro/chord.ts';
+import type { Notation } from 'mc-chordpro/chordpro/chord';
 import type { ColumnMode } from './fit.ts';
 
 const NOTATION = 'mc-notacion';

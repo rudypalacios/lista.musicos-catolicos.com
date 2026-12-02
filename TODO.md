@@ -16,11 +16,12 @@ at the end of a line, a chord in parentheses) and #45 (copy with the chords abov
 ## One contract for Lista, the public site and the admin
 
 The owner's decision (2026-12-02): Lista's behaviour decides, and the public site and the admin are brought to it. The rules
-are in `docs/chordpro-contract.md` (input and output, what proves each, what differs). Phases:
+are in the contract of `mc-chordpro` (`docs/chordpro-contract.md` there: input and output, what proves each, what differs). Phases:
 
 - [x] **1. The contract written**, and checked: the fixtures regenerated against the public site's `main` change nothing.
 - [x] **2. The public site to Lista's rules:** done in its #48 (spelling in `song.js`; the chord-only stanza in `site.css`, on screen and on paper); the golden test no longer has a `SPELLED` exception.
-- [ ] **3. The admin**: a preview and validation with the public site's PHP (how it is shared is open: Composer or a copy), then
+- [x] **2b. The code moved to `mc-chordpro`** (public repo): parser, chords, transposition, lyrics HTML, syllables, the editor's pure rules and the print cascade, with their tests, the golden fixtures and the contract. Lista imports it, pinned to a commit. Still to move there: `sheet.css` and `print/print.css` (they use Lista's design tokens and fonts: the tokens must be named first), then the format bar and the chord sheet.
+- [ ] **3. The admin** (build from `mc-chordpro`, see above): a preview and validation with the public site's PHP (how it is shared is open: Composer or a copy), then
       the input rules (I1 to I3 and I5 of the contract) when a song is saved or pasted. Importing from a PDF or a photo (I4) is left out for now (the owner, 2026-12-02).
 - [ ] **4. What is not proven yet:** the CSS (a few cases drawn in Chromium), the input rules (`entrada.json` made from Lista's tests),
       copy (two tests that never meet).

@@ -1,6 +1,6 @@
-import { transpose, type Notation } from '../chordpro/chord.ts';
-import { parse } from '../chordpro/parser.ts';
-import { sheetHtml } from '../chordpro/sheet.ts';
+import { transpose, type Notation } from 'mc-chordpro/chordpro/chord';
+import { parse } from 'mc-chordpro/chordpro/parser';
+import { sheetHtml } from 'mc-chordpro/chordpro/sheet';
 import type { App } from '../app.ts';
 import { h, link, setSheet } from '../dom.ts';
 import type { ColumnMode } from '../fit.ts';

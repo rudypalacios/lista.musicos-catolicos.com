@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { attentionOf, chordOf, convertPastedSheet, importChordsOverLyrics, importMany, isChordLine } from '../src/importer.ts';
-import { SPACE_WIDTH, textWidth } from '../src/chordpro/glyph-width.ts';
-import { isVerseLabel, parse } from '../src/chordpro/parser.ts';
+import { SPACE_WIDTH, textWidth } from 'mc-chordpro/chordpro/glyph-width';
+import { isVerseLabel, parse } from 'mc-chordpro/chordpro/parser';
 import { MASS_PARTS, plain } from '../src/mass.ts';
 
 describe('chordOf', () => {

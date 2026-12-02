@@ -1,5 +1,5 @@
 /**
- * Browser test of pasting a sheet into the editor (docs/chordpro-contract.md, I3): a sheet written the usual way, with the chords on a
+ * Browser test of pasting a sheet into the editor (mc-chordpro, docs/chordpro-contract.md, I3): a sheet written the usual way, with the chords on a
  * line of their own above the words, becomes ChordPro as it is pasted. What is checked is what a person is given: where each chord lands,
  * the verse numbers and the labels it becomes, the chords written in the standard form (Latin in capitals, "A-" for minor), the header that
  * gives the title, what happens to the text around a selection, line endings of other systems, a text that is already ChordPro, and

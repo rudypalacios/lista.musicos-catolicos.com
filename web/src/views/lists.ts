@@ -4,7 +4,7 @@ import { splitStarred } from '../data/setlists.ts';
 import { h } from '../dom.ts';
 import { icon, type IconName } from '../icons.ts';
 import { printList } from '../print/jobs.ts';
-import type { PrintVersion } from '../print/layout.ts';
+import type { PrintVersion } from 'mc-chordpro/print/layout';
 import { paths } from '../router.ts';
 import { filterSetlists } from '../search.ts';
 import { showToast } from '../toast.ts';

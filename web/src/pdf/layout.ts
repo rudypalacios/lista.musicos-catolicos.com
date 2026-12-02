@@ -10,7 +10,7 @@
  * Pure (items in, text out), so it is tested without a PDF or a browser: the browser gives it a
  * canvas to measure letters with, the tests a table.
  */
-import { syllableStarts } from '../chordpro/syllable-starts.ts';
+import { syllableStarts } from 'mc-chordpro/chordpro/syllable-starts';
 import { isChordLine } from '../importer.ts';
 
 /** One piece of text on a page: what pdf.js calls a text item, in points, y growing upwards */

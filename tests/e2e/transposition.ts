@@ -1,5 +1,5 @@
 /**
- * Browser test of how a key is moved and how the black keys are written (docs/chordpro-contract.md, O3 to O5): on the song page, by
+ * Browser test of how a key is moved and how the black keys are written (mc-chordpro, docs/chordpro-contract.md, O3 to O5): on the song page, by
  * the address (`?t=`, up, down and round the octave) and in both notations, and in the editor, where − / + write the new chords into
  * the text. One song with a flat root, a bass, a seventh, a minor, a chord in parentheses and a chord the app spells another way;
  * what every shift must show is written here by hand, not worked out by the code under test.

@@ -2,8 +2,8 @@
  * A list as a visitor reads it (GET /api/shared/:code): the order the songs are in, how they group under their sections,
  * the key each is in and the words for the counts and the date. Pure, so it is tested without a screen.
  */
-import { transpose, type Notation } from './chordpro/chord.ts';
-import { parse, songKey } from './chordpro/parser.ts';
+import { transpose, type Notation } from 'mc-chordpro/chordpro/chord';
+import { parse, songKey } from 'mc-chordpro/chordpro/parser';
 import type { Song } from './data/types.ts';
 
 export interface SharedSong {

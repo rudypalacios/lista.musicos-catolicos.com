@@ -1,11 +1,11 @@
 import type { App } from '../app.ts';
-import { parse, songKey } from '../chordpro/parser.ts';
-import { transpose } from '../chordpro/chord.ts';
+import { parse, songKey } from 'mc-chordpro/chordpro/parser';
+import { transpose } from 'mc-chordpro/chordpro/chord';
 import { partName } from '../data/setlists.ts';
 import { hasTag, tagOf, untaggedUses, withTag } from '../data/tags.ts';
 import { LIMITS, type PartDef, type Setlist, type Song } from '../data/types.ts';
 import { draftTag, h, link, setSheet, snippetBlock } from '../dom.ts';
-import { sheetHtml } from '../chordpro/sheet.ts';
+import { sheetHtml } from 'mc-chordpro/chordpro/sheet';
 import { icon } from '../icons.ts';
 import { readNotation } from '../prefs.ts';
 import { paths } from '../router.ts';

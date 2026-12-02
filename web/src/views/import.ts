@@ -1,7 +1,7 @@
 import type { App } from '../app.ts';
-import { capitaliseChords } from '../chordpro/capitalise.ts';
-import { parse } from '../chordpro/parser.ts';
-import { sheetHtml } from '../chordpro/sheet.ts';
+import { capitaliseChords } from 'mc-chordpro/chordpro/capitalise';
+import { parse } from 'mc-chordpro/chordpro/parser';
+import { sheetHtml } from 'mc-chordpro/chordpro/sheet';
 import { ValidationError } from '../data/library.ts';
 import { h, link, setSheet } from '../dom.ts';
 import { icon } from '../icons.ts';
