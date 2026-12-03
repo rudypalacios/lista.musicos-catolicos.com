@@ -1,3 +1,4 @@
+import 'mc-chordpro/css/sheet-print.css';
 import './print.css';
 import { transpose } from 'mc-chordpro/chordpro/chord';
 import { sheetHtml } from 'mc-chordpro/chordpro/sheet';
