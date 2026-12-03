@@ -91,14 +91,14 @@ try {
     const written = (): Promise<string> => body.inputValue();
     await body.fill(BODY);
     assert.deepEqual(await page.locator('.preview .ch:not([data-chord=""])').allTextContents(), ENGLISH[0]?.map(latin), 'the preview shows the same spelling');
-    assert.equal(await page.locator('.lyrics-toolbar .tone-control__key').innerText(), 'Do#', 'the key of {key: Db}, as spelled');
+    assert.equal(await page.locator('.lyrics-toolbar .lyrics-toolbar__key').innerText(), 'Do#', 'the key of {key: Db}, as spelled');
     pass('the preview of the editor spells the black keys as the song page does, and the key control says the key');
 
     await page.getByRole('button', { name: 'Subir el tono un semitono' }).click();
     await page.getByRole('button', { name: 'Subir el tono un semitono' }).click();
     assert.equal(await written(), '{key: D#}\n[D#]Una [G#/C]línea [Bb7]con [Cm]acordes\n[(F)]Entre paréntesis [G#m7]aquí [D]y [C#]allá');
     assert.deepEqual(await page.locator('.preview .ch:not([data-chord=""])').allTextContents(), ENGLISH[2]?.map(latin));
-    assert.equal(await page.locator('.lyrics-toolbar .tone-control__key').innerText(), 'Re#');
+    assert.equal(await page.locator('.lyrics-toolbar .lyrics-toolbar__key').innerText(), 'Re#');
     pass('+2 in the editor writes the moved chords (bass, seventh, minor, parentheses) and the {key} into the text, and the preview follows');
 
     await page.getByRole('button', { name: 'Bajar el tono un semitono' }).click();
