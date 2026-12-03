@@ -4,8 +4,9 @@ import { transposeBody } from 'mc-chordpro/chordpro/transpose-body';
 import { parse, songKey } from 'mc-chordpro/chordpro/parser';
 import { editSheet, markPlaces } from 'mc-chordpro/chordpro/edit-sheet';
 import { setChordAt, type Piece } from 'mc-chordpro/chordpro/places';
-import { insertItem, type InsertKind } from 'mc-chordpro/chordpro/insert';
-import { changeCaseInRange, type CaseMode } from 'mc-chordpro/chordpro/letter-case';
+import { applyCase as caseEdit, applyInsert } from 'mc-chordpro/chordpro/format-bar';
+import type { InsertKind } from 'mc-chordpro/chordpro/insert';
+import type { CaseMode } from 'mc-chordpro/chordpro/letter-case';
 import { ValidationError, type SongDraft } from '../data/library.ts';
 import { partsOf } from '../data/setlists.ts';
 import { sameTag, tagOf, tagsInUse } from '../data/tags.ts';
@@ -135,7 +136,7 @@ export function editView(app: App, navigate: Navigate, existing?: Song, start: N
     // The bar of the lyrics box (the key, "Formato", "Insertar"), flush on top of the text inside one wrapper with it
     const toolbar = createLyricsToolbar({
         tone: toneGroup,
-        onCase: (mode) => applyCase(mode, said[mode]),
+        onCase: (mode) => applyCase(mode),
         onInsert: (kind) => insert(kind),
         hasSelection: () => body.selectionStart !== body.selectionEnd,
     });
@@ -384,22 +385,17 @@ export function editView(app: App, navigate: Navigate, existing?: Song, start: N
         body.focus();
     });
     // The format of the words: the selected lines, or all of them, and "Deshacer" gives them back
-    const applyCase = (mode: CaseMode, said: string): void => {
+    const applyCase = (mode: CaseMode): void => {
         const before = body.value;
         const from = body.selectionStart;
         const to = body.selectionEnd;
-        const selected = from !== to;
-        const result = changeCaseInRange(before, selected ? from : 0, selected ? to : before.length, mode);
-        if (result.text === before) {
+        const result = caseEdit({ value: before, from, to }, mode);
+        if (result === null) {
             return;
         }
-        body.value = result.text;
-        if (selected) {
-            body.setSelectionRange(result.from, result.to);
-        } else {
-            body.setSelectionRange(from, to);
-        }
-        convertedText.textContent = `${said}${selected ? ' en las líneas seleccionadas' : ''}`;
+        body.value = result.value;
+        body.setSelectionRange(result.from, result.to);
+        convertedText.textContent = result.said;
         converted.hidden = false;
         revert = () => {
             body.value = before;
@@ -408,11 +404,10 @@ export function editView(app: App, navigate: Navigate, existing?: Song, start: N
         draw();
         keepSoon();
     };
-    const said: Readonly<Record<CaseMode, string>> = { lower: 'Letra en minúsculas', upper: 'Letra en MAYÚSCULAS', sentence: 'Letra en tipo oración' };
-    /** "Insertar": at the cursor or around the selection (`chordpro/insert.ts`), as if typed: the preview, the draft and the leave guard follow */
+    /** "Insertar": at the cursor or around the selection (`chordpro/format-bar.ts`), as if typed: the preview, the draft and the leave guard follow */
     const insert = (kind: InsertKind): void => {
-        const result = insertItem(body.value, body.selectionStart, body.selectionEnd, kind);
-        body.value = result.text;
+        const result = applyInsert({ value: body.value, from: body.selectionStart, to: body.selectionEnd }, kind);
+        body.value = result.value;
         body.focus();
         body.setSelectionRange(result.from, result.to);
         body.dispatchEvent(new Event('input', { bubbles: true }));
