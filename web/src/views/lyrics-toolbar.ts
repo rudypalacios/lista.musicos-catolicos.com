@@ -1,3 +1,4 @@
+import { CASE_CHOICES, INSERT_CHOICES, type InsertChoice } from 'mc-chordpro/chordpro/format-bar';
 import type { CaseMode } from 'mc-chordpro/chordpro/letter-case';
 import type { InsertKind } from 'mc-chordpro/chordpro/insert';
 import { h } from '../dom.ts';
@@ -24,27 +25,19 @@ interface Menu {
     close: () => void;
 }
 
-/** An item of "Insertar": how it will look in the song, what it does, and the text it writes */
-interface InsertItem {
-    kind: InsertKind;
-    sample: HTMLElement;
-    /** What it does at the cursor, and (when it works on the lines) with a selection */
-    hint: string;
-    selectedHint?: string;
-    code: string;
+/** How each item of "Insertar" will look in the song: the entries (names, hints, codes) are `mc-chordpro`'s, the look is Lista's */
+function sampleOf(choice: InsertChoice): HTMLElement {
+    switch (choice.kind) {
+        case 'section':
+            return h('span', { class: 'song-section__label' }, choice.name);
+        case 'note':
+            return h('span', { class: 'lyrics-menu__note' }, choice.name);
+        case 'chorus':
+            return h('span', { class: 'lyrics-menu__chorus' }, choice.name);
+        default:
+            return h('span', { class: 'chip' }, choice.name);
+    }
 }
-
-const ITEMS_IN_THE_LYRICS: readonly InsertItem[] = [
-    { kind: 'section', sample: h('span', { class: 'song-section__label' }, 'Sección'), hint: 'Una etiqueta: Coro, Verso 2…', selectedHint: 'Las líneas seleccionadas pasan a ser la etiqueta', code: '{c: }' },
-    { kind: 'note', sample: h('span', { class: 'lyrics-menu__note' }, 'Indicación'), hint: 'Una nota en cursiva: Intro, x2…', selectedHint: 'Las líneas seleccionadas pasan a ser la nota', code: '{ci: }' },
-    { kind: 'chorus', sample: h('span', { class: 'lyrics-menu__chorus' }, 'Coro'), hint: 'Un coro con raya de color', selectedHint: 'Rodea las líneas seleccionadas', code: '{soc}' },
-];
-
-const ITEMS_ABOVE: readonly InsertItem[] = [
-    { kind: 'capo', sample: h('span', { class: 'chip' }, 'Capo'), hint: 'Traste donde va la cejilla', code: '{capo: }' },
-    { kind: 'tempo', sample: h('span', { class: 'chip' }, 'Tempo'), hint: 'Pulsos por minuto', code: '{tempo: }' },
-    { kind: 'time', sample: h('span', { class: 'chip' }, 'Compás'), hint: 'Por ejemplo 4/4 o 3/4', code: '{time: }' },
-];
 
 /**
  * The bar of the lyrics box, in the editor: the key (− key +) and two menus, "Formato" and "Insertar", so more tools can be
@@ -93,24 +86,22 @@ export function createLyricsToolbar(options: LyricsToolbarOptions): LyricsToolba
         return menu;
     };
 
-    const caseItem = (mode: CaseMode, name: string, example: string): HTMLElement => {
-        const item = h('button', { type: 'button', role: 'menuitem', class: 'lyrics-menu__item' }, h('span', {}, name), h('span', { class: 'lyrics-menu__example' }, example));
-        item.addEventListener('click', () => options.onCase(mode));
+    const caseItem = (choice: (typeof CASE_CHOICES)[number]): HTMLElement => {
+        const item = h('button', { type: 'button', role: 'menuitem', class: 'lyrics-menu__item' }, h('span', {}, choice.name), h('span', { class: 'lyrics-menu__example' }, choice.example));
+        item.addEventListener('click', () => options.onCase(choice.mode));
 
         return item;
     };
     const format = createMenu('Formato', 'left', (popup) => {
         popup.append(
             h('h4', {}, 'Solo las palabras, no los acordes'),
-            caseItem('lower', 'minúsculas', 'aa'),
-            caseItem('upper', 'MAYÚSCULAS', 'AA'),
-            caseItem('sentence', 'Tipo oración', 'Aa'),
+            ...CASE_CHOICES.map(caseItem),
         );
     });
 
-    const insertItem = (item: InsertItem, selected: boolean): HTMLElement => {
+    const insertItem = (item: InsertChoice, selected: boolean): HTMLElement => {
         const button = h('button', { type: 'button', role: 'menuitem', class: 'lyrics-menu__item' },
-            h('span', { class: 'lyrics-menu__what' }, item.sample.cloneNode(true), h('small', {}, selected && item.selectedHint !== undefined ? item.selectedHint : item.hint)),
+            h('span', { class: 'lyrics-menu__what' }, sampleOf(item), h('small', {}, selected && item.selectedHint !== undefined ? item.selectedHint : item.hint)),
             h('code', {}, item.code));
         button.addEventListener('click', () => options.onInsert(item.kind));
 
@@ -120,10 +111,10 @@ export function createLyricsToolbar(options: LyricsToolbarOptions): LyricsToolba
         const selected = options.hasSelection();
         popup.append(
             h('h4', {}, selected ? 'Con el texto seleccionado' : 'En la letra, donde está el cursor'),
-            ...ITEMS_IN_THE_LYRICS.map((item) => insertItem(item, selected)),
+            ...INSERT_CHOICES.filter((item) => item.group === 'lyrics').map((item) => insertItem(item, selected)),
             h('hr', {}),
             h('h4', {}, 'Arriba de la letra'),
-            ...ITEMS_ABOVE.map((item) => insertItem(item, selected)),
+            ...INSERT_CHOICES.filter((item) => item.group === 'above').map((item) => insertItem(item, selected)),
         );
     });
 
