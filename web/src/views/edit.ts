@@ -4,6 +4,7 @@ import { transposeBody } from 'mc-chordpro/chordpro/transpose-body';
 import { parse, songKey } from 'mc-chordpro/chordpro/parser';
 import { editSheet, markPlaces } from 'mc-chordpro/chordpro/edit-sheet';
 import { setChordAt, type Piece } from 'mc-chordpro/chordpro/places';
+import { createLyricsToolbar } from 'mc-chordpro/editor/lyrics-toolbar';
 import { applyCase as caseEdit, applyInsert } from 'mc-chordpro/chordpro/format-bar';
 import type { InsertKind } from 'mc-chordpro/chordpro/insert';
 import type { CaseMode } from 'mc-chordpro/chordpro/letter-case';
@@ -13,7 +14,6 @@ import { sameTag, tagOf, tagsInUse } from '../data/tags.ts';
 import { MASS_PARTS } from '../mass.ts';
 import { createChordSheet } from './chord-sheet.ts';
 import { chooseDialog } from './confirm-dialog.ts';
-import { createLyricsToolbar } from './lyrics-toolbar.ts';
 import { createTagField } from './tag-field.ts';
 import { convertPastedSheet } from 'mc-chordpro/importer';
 import type { Song } from '../data/types.ts';
@@ -128,14 +128,10 @@ export function editView(app: App, navigate: Navigate, existing?: Song, start: N
         title.removeAttribute('aria-invalid');
     });
     const keyChip = h('span', { class: 'chip', hidden: true });
-    // The key of the text, with − / + to move every chord in it (the song keeps no other key than the one it is written in)
-    const toneDown = h('button', { type: 'button', 'aria-label': 'Bajar el tono un semitono' }, icon('minus', 20));
-    const toneUp = h('button', { type: 'button', 'aria-label': 'Subir el tono un semitono' }, icon('plus', 20));
-    const toneKey = h('span', { class: 'tone-control__key', 'aria-live': 'polite' });
-    const toneGroup = h('div', { class: 'tone-control__step', role: 'group', 'aria-label': 'Tono' }, toneDown, toneKey, toneUp);
-    // The bar of the lyrics box (the key, "Formato", "Insertar"), flush on top of the text inside one wrapper with it
+    // The bar of the lyrics box (the key with − / + to move every chord of the text, "Formato", "Insertar"), flush on top of the text
+    // inside one wrapper with it; the song keeps no other key than the one it is written in
     const toolbar = createLyricsToolbar({
-        tone: toneGroup,
+        onTone: (by) => moveChords(by),
         onCase: (mode) => applyCase(mode),
         onInsert: (kind) => insert(kind),
         hasSelection: () => body.selectionStart !== body.selectionEnd,
@@ -146,8 +142,6 @@ export function editView(app: App, navigate: Navigate, existing?: Song, start: N
         // As if typed: the preview, the notice of the key, the draft and the leave guard all follow
         body.dispatchEvent(new Event('input', { bubbles: true }));
     };
-    toneDown.addEventListener('click', () => moveChords(-1));
-    toneUp.addEventListener('click', () => moveChords(1));
     // From 900px the lyrics and their preview sit side by side, and the sheet of chords is shown whole
     const wide = window.matchMedia('(min-width: 900px)');
     const sheet = h('div', { class: 'song-sheet song-sheet--edit' });
@@ -223,10 +217,7 @@ export function editView(app: App, navigate: Navigate, existing?: Song, start: N
 
             return value === undefined ? [] : [h('span', { class: 'chip' }, `${label} ${value}`)];
         }));
-        toneKey.textContent = key === null ? '—' : transpose(key, 0, readNotation());
-        // A text with no chord has nothing to move
-        toneDown.disabled = key === null;
-        toneUp.disabled = key === null;
+        toolbar.setKey(key === null ? null : transpose(key, 0, readNotation()));
     };
     // The preview has a piece for every syllable, so a very long text costs more to draw: what is typed or pasted in one go is drawn
     // once, on the next frame. A song of ordinary length is drawn at once, as always.
