@@ -1,6 +1,7 @@
 import './styles.css';
 import 'mc-chordpro/css/sheet.css';
 import 'mc-chordpro/css/lyrics-toolbar.css';
+import 'mc-chordpro/css/chord-sheet.css';
 import './sheet.css';
 import { App } from './app.ts';
 import { installSheetCopy } from './copy-sheet.ts';

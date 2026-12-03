@@ -12,7 +12,8 @@ import { ValidationError, type SongDraft } from '../data/library.ts';
 import { partsOf } from '../data/setlists.ts';
 import { sameTag, tagOf, tagsInUse } from '../data/tags.ts';
 import { MASS_PARTS } from '../mass.ts';
-import { createChordSheet } from './chord-sheet.ts';
+import { createChordSheet } from 'mc-chordpro/editor/chord-sheet';
+import { holdBack } from './sheet.ts';
 import { chooseDialog } from './confirm-dialog.ts';
 import { createTagField } from './tag-field.ts';
 import { convertPastedSheet } from 'mc-chordpro/importer';
@@ -148,6 +149,7 @@ export function editView(app: App, navigate: Navigate, existing?: Song, start: N
     // The places of the preview, as last drawn: a syllable touched puts a chord on it (`chordpro/places.ts`)
     let places = new Map<string, Piece>();
     const chordSheet = createChordSheet({
+        holdBack,
         chordAt: (id) => (places.has(id) ? places.get(id)?.chord ?? null : undefined),
         labelAt: (id) => {
             const text = places.get(id)?.text ?? '';
