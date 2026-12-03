@@ -1,6 +1,6 @@
 import { h } from '../dom.ts';
 import { icon, type IconName } from '../icons.ts';
-import { levelsOf, pickLevel, velocityOf, type Sample } from '../sheet-detents.ts';
+import { levelsOf, pickLevel, velocityOf, type Sample } from 'mc-chordpro/editor/sheet-detents';
 
 /** The sheets that are open now, last one on top: the back button closes the top one */
 const opened: Array<{ closeFromBack: () => void }> = [];
