@@ -4,7 +4,7 @@ import 'mc-chordpro/css/lyrics-toolbar.css';
 import 'mc-chordpro/css/chord-sheet.css';
 import './sheet.css';
 import { App } from './app.ts';
-import { installSheetCopy } from './copy-sheet.ts';
+import { installSheetCopy } from 'mc-chordpro/copy-sheet';
 import { watchInstallPrompt } from './install.ts';
 import { matchRoute } from './router.ts';
 import { applyReadingColors } from './settings.ts';
