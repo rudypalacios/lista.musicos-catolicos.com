@@ -1,4 +1,5 @@
 /** Thin client for the JSON API (src/Http). Every failure is an ApiError the UI can tell apart. */
+import type { Chosen } from './account-settings.ts';
 import type { ErrorKinds } from './data/sync.ts';
 import type { ShareState, SharesIndex } from './share.ts';
 import type { SharedList } from './shared-model.ts';
@@ -175,6 +176,13 @@ export const api = {
 
 /** Every link the person has on, lists and songs ("Compartidos → Por mí") */
 export const readShares = (): Promise<SharesIndex> => request<SharesIndex>('GET', '/api/shares');
+
+/** The settings that follow the account (see account-settings.ts) */
+export const accountSettings = {
+    read: (): Promise<Record<string, Chosen>> => request<{ settings: Record<string, Chosen> }>('GET', '/api/settings').then((answer) => answer.settings),
+    change: (changes: Record<string, Chosen>): Promise<Record<string, Chosen>> =>
+        request<{ settings: Record<string, Chosen> }>('PUT', '/api/settings', { changes }).then((answer) => answer.settings),
+};
 
 /** Giving a list out by a link (the person's side: it needs a session) */
 export const share = {

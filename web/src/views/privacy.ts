@@ -49,6 +49,7 @@ export const PRIVACY_SECTIONS: readonly Section[] = [
                 'Tu correo y, si entras con Google, el identificador de tu cuenta de Google: nada más de tu perfil, y tu contraseña de Google nunca pasa por Listas.',
                 'Tu contraseña, si creas una: cifrada, no la podemos leer. Con Google no hay contraseña de Listas (si quieres una, «Olvidé mi contraseña»).',
                 'Tus cantos, listados y plantillas, para que los tengas en todos tus dispositivos. Nadie más los ve, salvo lo que compartas con un enlace.',
+                'Tus ajustes de lectura (cómo se nombran los acordes, los colores, los instrumentos de los diagramas y si la pantalla se queda encendida), para que valgan en todos tus dispositivos.',
                 'Una cookie, lista_session, para reconocerte. Es la única.',
                 'Te escribimos solo para confirmar tu correo o para que elijas una contraseña nueva.',
                 'Si ya existía una cuenta con tu correo, entras en ella; si nadie había confirmado ese correo, pasa a ser tuya y su contraseña deja de servir.',

@@ -36,6 +36,7 @@ use App\Http\Actions\ResetPasswordAction;
 use App\Http\Actions\ShareEnableAction;
 use App\Http\Actions\ShareRevokeAction;
 use App\Http\Actions\SharesIndexAction;
+use App\Http\Actions\SettingsAction;
 use App\Http\Actions\ShareStatusAction;
 use App\Http\Actions\SharedViewAction;
 use App\Http\Actions\SongShareAction;
@@ -53,6 +54,7 @@ use App\Security\Secrets;
 use App\Share\MissThrottle;
 use App\Share\ShareRepository;
 use App\Share\SongShareRepository;
+use App\Settings\SettingsRepository;
 use App\Sync\ChangeFeed;
 use App\Sync\SetlistRepository;
 use App\Sync\TemplateRepository;
@@ -107,6 +109,7 @@ final class AppFactory
         $shares = new ShareRepository($pdo);
         $songShares = new SongShareRepository($pdo);
         $misses = new MissThrottle($pdo);
+        $settings = new SettingsRepository($pdo);
 
         $app = SlimFactory::create();
         $app->addBodyParsingMiddleware();
@@ -127,7 +130,8 @@ final class AppFactory
             $limits,
             $googleSignIn,
             $config,
-            $deletion
+            $deletion,
+            $settings
         ): void {
             $api->get('/health', new HealthAction($migrator));
             $api->post('/login', new LoginAction($authenticator));
@@ -160,6 +164,11 @@ final class AppFactory
 
             // Every link the person has on, lists and songs ("Compartidos → Por mí")
             $api->get('/shares', new SharesIndexAction($shares, $songShares))->add(new RequireUser($authenticator));
+
+            // The settings of Ajustes that follow the person to every device
+            $setting = new SettingsAction($settings);
+            $api->get('/settings', [$setting, 'read'])->add(new RequireUser($authenticator));
+            $api->put('/settings', [$setting, 'change'])->add(new RequireUser($authenticator));
 
             // Sharing a list by a link (the person's side, with a session) and reading what a link shows (anyone's)
             $api->get('/lists/{id}/share', new ShareStatusAction($shares))->add(new RequireUser($authenticator));

@@ -75,6 +75,7 @@ opened after the lists and "mi tono" shipped, the rest can go too.
 **Deferred to the end of all the phases:** every iPad check below waits until then, when Claude writes
 the owner one complete list of what to try on the iPad. Until then only the Android is tested.
 
+- [ ] **Chord diagrams and settings in the account** (2026-12-05): on the iPad and a phone, touching a chord of the lyrics opens its diagram (a sheet from the bottom on the phone, a window beside the chord on the iPad in landscape), the two-finger pinch and the swipe between songs still work with chords on screen, and a change in Ajustes (notation, Instrumentos) shows up on the other device after it syncs. The server applies migration 0025 by itself on the first request after the deploy; nothing to run. The instruments' shapes are worked out from the notes (`web/src/chords/fingering.ts`): the owner should look at a few chords he knows by heart on each instrument and say which look wrong.
 - [ ] On the iPad and the Android, installed (`DEPLOY.md`, "Pruebas en los dispositivos", "Cantos (fase 1)"
       and "Listados (fase 2)"): write a song offline, reload, sync; fit-to-screen on the iPad and the
       phone; import the real PDF and see how it lands; the "Descargando… / Hay una versión nueva /
@@ -100,7 +101,7 @@ the owner one complete list of what to try on the iPad. Until then only the Andr
 - [x] **Compartidos "Por mí"** (phase 2 of "Compartidos e Importar"; `GET /api/shares` → `{lists, songs}` of the active links, `views/shares.ts`; the 4th menu entry after Listados; `DESIGN-LOCK.md` "Menu" updated). It has no tabs yet: they come with "Conmigo".
 - [ ] **Compartidos e Importar, phase 3 (the plan below also described phase 2, now done)** (plan: the Claude Doc "Lista: compartir por correo e importar"; mockup approved 2026-12-04): Compartidos becomes a 4th destination of the menu
       (bottom bar and rail, after Listados; `DESIGN-LOCK.md` "Menu" changes in that PR) with "Conmigo | Por mí". Phase 2: "Por mí" (`GET /api/shares`: the person's active links, copy and stop).
-      Phase 3: "Conmigo" (`opened_shares (user_id, code, …)`, no emails, hidden who shared; a stopped link stays as "Ya no está disponible" until removed; `/privacidad` gets a sentence).
+      Phase 3: "Conmigo" (`opened_shares (user_id, code, …)`, migration 0027 or later: 0024 is skipped and 0025-0026 are taken, no emails, hidden who shared; a stopped link stays as "Ya no está disponible" until removed; `/privacidad` gets a sentence).
 
 - [x] **Verse numbers instead of "Verso N" labels** (`sheet.css`, end of file; the owner chose version E of the mockup on 2026-11-21 and asked for it everywhere a
       processed song is shown: the song page, the editor preview, the import review, a shared list, singing). Each stanza is numbered (1., 2.…) as on paper and the label
