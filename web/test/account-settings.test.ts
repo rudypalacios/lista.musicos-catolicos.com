@@ -45,6 +45,7 @@ describe('what the account and a device each keep of the settings', () => {
         assert.ok(validValue('notation', 'english') && !validValue('notation', 'en'));
         assert.ok(validValue('colors', 'ambar') && !validValue('colors', 'Rojo <b>') && !validValue('colors', 3));
         assert.ok(validValue('keepAwake', false) && !validValue('keepAwake', 'no'));
+        assert.ok(validValue('chordDiagrams', false) && !validValue('chordDiagrams', 'no') && !validValue('chordDiagrams', 0));
         assert.ok(validValue('instruments', ['guitar', 'piano']));
         assert.ok(!validValue('instruments', []) && !validValue('instruments', ['lute']) && !validValue('instruments', ['guitar', 'guitar']));
     });

@@ -187,6 +187,13 @@ export async function openSection(page: Page, name: 'Cantos' | 'Listados' | 'Com
     await entry.click();
 }
 
+/** Opens one category of Ajustes the way a person does: the menu's Ajustes, then the row of the category */
+export async function openSetting(page: Page, category: 'Lectura' | 'Instrumentos' | 'Pantalla' | 'Ayuda y privacidad'): Promise<void> {
+    await openSection(page, 'Ajustes');
+    await page.locator('.settings__sections').getByRole('link', { name: new RegExp(`^${category}`) }).click();
+    await page.locator('.settings__title', { hasText: category }).waitFor();
+}
+
 /**
  * "＋ Nuevo" on the lists screen asks which template (the sections the list starts with): this makes a list from the
  * one named, the Misa by default, and waits until it is open.

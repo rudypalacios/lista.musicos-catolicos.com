@@ -119,6 +119,15 @@ final class SettingsApiTest extends TestCase
         $this->assertSame(['value' => true, 'updatedAt' => $now - 500], $after['keepAwake']);
     }
 
+    public function testTheMasterSwitchOfChordDiagramsFollowsTheAccount(): void
+    {
+        $cookies = $this->owner();
+        $now = (int) (microtime(true) * 1000);
+        $after = $this->put(['chordDiagrams' => ['value' => false, 'updatedAt' => $now - 100]], $cookies);
+        $this->assertSame(['value' => false, 'updatedAt' => $now - 100], $after['chordDiagrams']);
+        $this->assertSame($after, $this->body($this->call('GET', null, $cookies))['settings']);
+    }
+
     public function testRefusesWhatTheAppCannotHaveAndKeepsNothingOfThatRequest(): void
     {
         $cookies = $this->owner();
@@ -128,6 +137,7 @@ final class SettingsApiTest extends TestCase
             ['notation' => ['value' => 'klingon', 'updatedAt' => $now]],
             ['colors' => ['value' => 'Rojo <b>', 'updatedAt' => $now]],
             ['keepAwake' => ['value' => 'yes', 'updatedAt' => $now]],
+            ['chordDiagrams' => ['value' => 'no', 'updatedAt' => $now]],
             ['instruments' => ['value' => [], 'updatedAt' => $now]],
             ['instruments' => ['value' => ['guitar', 'guitar'], 'updatedAt' => $now]],
             ['instruments' => ['value' => ['lute'], 'updatedAt' => $now]],

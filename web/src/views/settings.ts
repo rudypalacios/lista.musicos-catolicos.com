@@ -1,165 +1,103 @@
-import { transpose, type Notation } from 'mc-chordpro/chordpro/chord';
-import { parse } from 'mc-chordpro/chordpro/parser';
-import { sheetHtml } from 'mc-chordpro/chordpro/sheet';
 import type { App } from '../app.ts';
-import { h, link, setSheet } from '../dom.ts';
-import type { ColumnMode } from '../fit.ts';
-import type { Instrument } from '../chords/fingering.ts';
+import { h } from '../dom.ts';
+import { icon } from '../icons.ts';
 import { INSTRUMENTS } from '../chords/instruments.ts';
-import { readColumns, readFit, readInstruments, readKeepAwake, readNotation, saveColumns, saveFit, saveInstruments, saveKeepAwake, saveLyricColor, saveNotation } from '../prefs.ts';
-import { applyReadingColors, chosenReadingColors, paintReadingColors, READING_COLORS } from '../settings.ts';
+import { readColumns, readDiagrams, readInstruments, readKeepAwake, readNotation } from '../prefs.ts';
 import { paths } from '../router.ts';
-import { showToast } from '../toast.ts';
+import { SECTION_INFO, SETTINGS_SECTIONS, searchSettings, summaryOf, type SettingsSection } from '../settings-index.ts';
+import { chosenReadingColors } from '../settings.ts';
 import { accountCard, deleteZone } from './account-card.ts';
+import { sectionBody } from './settings-sections.ts';
 import type { Account, Navigate, View } from './types.ts';
 
-/** Invented lyrics: enough to see the colour and the notation */
-const SAMPLE = '[C]Abrimos la [G]puerta de [Am]casa\n[F]Entra, her[G]mano, ven';
+/** Which screen of Ajustes: the index (`section: null`, on a wide screen with Lectura beside it) or one category, with the setting to point at */
+export interface SettingsTarget {
+    section: SettingsSection | null;
+    focus?: string | undefined;
+}
 
 /**
- * The settings: how chords are named, the colours of the lyrics and chords, the instruments whose chord diagrams are shown and whether
- * the screen stays on follow the account to every device (`account-settings.ts`); whether the song fits the screen and how many columns
- * stay on each device (a tablet on a stand wants other things than a phone). They apply at once.
+ * Ajustes (redrawn on 2026-12-05 from the owner's mockup): the account card, a search and one row per category, each saying how it is
+ * set; a category is its own screen that hangs from Ajustes. From 900px the index stays at the left and the category is drawn
+ * beside it. Which settings follow the account and which stay on the device is said over each block (`settings-sections.ts`);
+ * what each category holds, and its words for the search, is `settings-index.ts`.
  */
-export function settingsView(data: App, account: Account, navigate: Navigate): View {
+export function settingsView(data: App, account: Account, navigate: Navigate, target: SettingsTarget): View {
     const forAccount = account.email !== null;
-    /** A setting that follows the account says so; a guest has no account, and the two device ones never leave it */
-    const saved = (follows = false): void => void showToast(follows && forAccount ? 'Ajuste guardado en tu cuenta' : 'Ajuste guardado en este dispositivo');
+    const shown: SettingsSection = target.section ?? 'lectura';
 
-    /** A group of radio buttons that saves the chosen value as soon as it changes */
-    const choice = <T extends string>(
-        name: string,
-        legend: string,
-        current: T,
-        options: readonly { value: T; label: string }[],
-        save: (value: T) => void,
-        follows = false,
-    ): HTMLElement => {
-        const set = h('fieldset', { class: 'choice' }, h('legend', {}, legend));
-        for (const option of options) {
-            const input = h('input', { type: 'radio', name, value: option.value });
-            input.checked = option.value === current;
-            input.addEventListener('change', () => {
-                save(option.value);
-                saved(follows);
-            });
-            const label = h('label', { class: 'choice__option' }, input);
-            label.append(option.label);
-            set.append(label);
-        }
-
-        return set;
-    };
-
-    const sample = h('div', { class: 'song-sheet settings__sample', 'aria-label': 'Ejemplo' });
-    const chords: HTMLElement[] = [];
-    const drawSample = (notation: Notation): void => {
-        for (const chord of chords) {
-            chord.textContent = transpose(chord.dataset['chord'] ?? '', 0, notation);
+    const summaries = new Map<SettingsSection, HTMLElement>();
+    const refresh = (): void => {
+        const input = {
+            notation: readNotation(),
+            colorsLabel: chosenReadingColors().label,
+            diagrams: readDiagrams(),
+            instrumentLabels: INSTRUMENTS.filter((instrument) => readInstruments().includes(instrument.id)).map((instrument) => instrument.label),
+            keepAwake: readKeepAwake(),
+            columns: readColumns(),
+        };
+        for (const [section, element] of summaries) {
+            element.textContent = summaryOf(section, input);
         }
     };
-    setSheet(sample, sheetHtml(parse(SAMPLE)));
-    chords.push(...Array.from(sample.querySelectorAll<HTMLElement>('.ch[data-chord]')));
 
-    /**
-     * The colours: one card per pair, each with a sample drawn in its own colours (a circle of one colour would say
-     * nothing about how the chords read against the lyrics), and it saves as soon as it is touched.
-     */
-    const readingChoice = (): HTMLElement => {
-        const set = h('fieldset', { class: 'choice' }, h('legend', {}, 'Colores de lectura'),
-            h('p', { class: 'muted' }, 'La letra y los acordes, ya combinados para que se lean bien. En papel siempre salen en negro y rojo.'));
-        for (const colors of READING_COLORS) {
-            const input = h('input', { type: 'radio', name: 'reading', value: colors.id });
-            input.checked = colors.id === chosenReadingColors().id;
-            input.addEventListener('change', () => {
-                saveLyricColor(colors.id);
-                applyReadingColors();
-                saved(true);
-            });
-            const demo = h('span', { class: 'pair__sample', 'aria-hidden': 'true' },
-                h('span', { class: 'pair__chords' }, ...['C', 'G', 'Am'].map((name) => {
-                    const chord = h('span', { 'data-chord': name }, name);
-                    chords.push(chord);
-
-                    return chord;
-                })),
-                h('span', { class: 'pair__lyrics' }, 'Abrimos la puerta de casa'));
-            paintReadingColors(demo, colors, true);
-            set.append(h('label', { class: 'pair' }, input, h('span', { class: 'pair__body' }, h('span', { class: 'pair__name' }, colors.label), demo)));
+    const rows = h('nav', { class: 'settings__sections', 'aria-label': 'Categorías de Ajustes' });
+    for (const section of SETTINGS_SECTIONS) {
+        const summary = h('small', { class: 'muted' });
+        summaries.set(section, summary);
+        const row = h('a', { href: paths.settingsSection(section), 'data-link': true, class: 'srow srow--section', 'data-section': section },
+            h('span', { class: 'srow__icon' }, icon(SECTION_INFO[section].glyph, 22)),
+            h('span', { class: 'srow__text' }, h('span', { class: 'srow__label' }, SECTION_INFO[section].title), summary),
+            icon('chevron-right', 20));
+        if (section === shown && target.section !== null) {
+            row.setAttribute('aria-current', 'page');
         }
-
-        return set;
-    };
-    const readingColors = readingChoice();
-    drawSample(readNotation());
-
-    const fit = h('input', { type: 'checkbox', id: 'setting-fit' });
-    fit.checked = readFit();
-    fit.addEventListener('change', () => {
-        saveFit(fit.checked);
-        saved();
-    });
-
-    const awake = h('input', { type: 'checkbox', id: 'setting-awake' });
-    awake.checked = readKeepAwake();
-    awake.addEventListener('change', () => {
-        saveKeepAwake(awake.checked);
-        saved(true);
-    });
-
-    /** The instruments whose chord diagrams are shown: at least one stays on, or touching a chord would show nothing */
-    const instruments = h('fieldset', { class: 'choice' }, h('legend', {}, 'Instrumentos'),
-        h('p', { class: 'muted' }, 'Al tocar un acorde de la letra se ve cómo se toca en los instrumentos que actives aquí.'));
-    const boxes: { id: Instrument; box: HTMLInputElement }[] = [];
-    for (const instrument of INSTRUMENTS) {
-        const box = h('input', { type: 'checkbox', value: instrument.id });
-        box.checked = readInstruments().includes(instrument.id);
-        box.addEventListener('change', () => {
-            const on = boxes.filter((other) => other.box.checked).map((other) => other.id);
-            if (on.length === 0) {
-                box.checked = true;
-                void showToast('Deja al menos un instrumento activo');
-
-                return;
-            }
-            saveInstruments(on);
-            saved(true);
-        });
-        boxes.push({ id: instrument.id, box });
-        const label = h('label', { class: 'choice__option' }, box);
-        label.append(instrument.label);
-        instruments.append(label);
+        rows.append(row);
     }
+    refresh();
+
+    // The search looks in every setting of every category and opens the screen where it lives
+    const found = h('div', { class: 'settings__found', role: 'region', 'aria-label': 'Coincidencias', 'aria-live': 'polite', hidden: true });
+    const field = h('input', { type: 'search', class: 'settings__search-input', placeholder: 'Buscar un ajuste…', 'aria-label': 'Buscar un ajuste', autocomplete: 'off', enterkeyhint: 'search' });
+    field.addEventListener('input', () => {
+        const query = field.value.trim();
+        const hits = searchSettings(query);
+        found.hidden = query === '';
+        rows.hidden = query !== '';
+        found.replaceChildren(...(hits.length === 0
+            ? [h('p', { class: 'muted' }, 'No encuentro ese ajuste. Prueba con otra palabra, por ejemplo "color" o "columnas".')]
+            : hits.map((hit) => h('a', { href: paths.settingsSection(hit.section, hit.id), 'data-link': true, class: 'srow srow--hit' },
+                h('span', { class: 'srow__text' }, h('span', { class: 'srow__label' }, hit.label), h('small', { class: 'muted' }, SECTION_INFO[hit.section].title)),
+                icon('chevron-right', 20)))));
+    });
+    const search = h('div', { class: 'settings__search' }, icon('search', 18), field);
+
+    const index = h('div', { class: 'settings__index' },
+        accountCard(data, account),
+        search,
+        found,
+        rows,
+        ...(forAccount ? [deleteZone(navigate)] : []));
+
+    const detail = sectionBody(shown, { forAccount, changed: refresh });
 
     const element = h(
         'div',
-        { class: 'page settings' },
+        { class: `page settings ${target.section === null ? 'settings--index' : 'settings--section'}` },
         h('h2', { class: 'sr-only' }, 'Ajustes'),
-        accountCard(data, account),
-        h('p', { class: 'muted' }, forAccount
-            ? 'Se guardan en tu cuenta y valen en todos tus dispositivos, menos los dos últimos, que son de cada dispositivo. Se aplican al momento.'
-            : 'Se guardan en este dispositivo y se aplican al momento. Si creas una cuenta, valdrán en todos tus dispositivos.'),
-        sample,
-        choice<Notation>('notation', 'Nombre de los acordes', readNotation(), [
-            { value: 'latin', label: 'Do, Re, Mi' },
-            { value: 'english', label: 'C, D, E' },
-        ], (value) => {
-            saveNotation(value);
-            drawSample(value);
-        }, true),
-        readingColors,
-        instruments,
-        h('div', { class: 'choice' }, h('label', { class: 'choice__option', for: 'setting-awake' }, awake, 'Mantener la pantalla encendida al leer o cantar un canto')),
-        h('div', { class: 'choice' }, h('label', { class: 'choice__option', for: 'setting-fit' }, fit, 'Ajustar la letra a la pantalla (solo en este dispositivo)')),
-        choice<ColumnMode>('columns', 'Columnas en pantallas anchas (solo en este dispositivo)', readColumns(), [
-            { value: 'auto', label: 'Automático (las que necesite el canto)' },
-            { value: 'one', label: 'Siempre una' },
-            { value: 'two', label: 'Siempre dos' },
-        ], saveColumns),
-        h('p', { class: 'muted help-link' }, link(paths.install(), 'Cómo instalar la app en el iPad o el teléfono')),
-        h('p', { class: 'muted help-link' }, h('a', { href: paths.privacy(), target: '_blank', rel: 'noopener' }, 'Cómo se usan tus datos')),
-        ...(account.email === null ? [] : [deleteZone(navigate)]),
+        index,
+        detail,
     );
+
+    // Coming from the search: show the setting and mark it for a moment
+    if (target.focus !== undefined) {
+        const focus = target.focus;
+        requestAnimationFrame(() => {
+            const match = element.querySelector<HTMLElement>(`[data-setting="${focus}"]`);
+            match?.scrollIntoView({ block: 'center' });
+            match?.classList.add('is-found');
+        });
+    }
 
     return { element };
 }

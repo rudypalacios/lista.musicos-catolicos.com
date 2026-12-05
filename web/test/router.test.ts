@@ -100,6 +100,18 @@ describe('matchRoute', () => {
         assert.deepEqual(parentOf(matchRoute('/ajustes/correo')), { path: '/ajustes', label: 'Ajustes' });
     });
 
+    it('knows the categories of Ajustes, which hang from it, and the setting a search points at', () => {
+        assert.deepEqual(matchRoute('/ajustes/lectura'), { name: 'settings-section', section: 'lectura' });
+        assert.deepEqual(matchRoute('/ajustes/pantalla', '?ver=columnas'), { name: 'settings-section', section: 'pantalla', focus: 'columnas' });
+        assert.deepEqual(matchRoute('/ajustes/pantalla', '?ver=<b>'), { name: 'settings-section', section: 'pantalla' }, 'anything but a word is dropped');
+        assert.equal(matchRoute('/ajustes/otra').name, 'not-found');
+        assert.equal(paths.settingsSection('instrumentos'), '/ajustes/instrumentos');
+        assert.equal(paths.settingsSection('ayuda', 'instalar'), '/ajustes/ayuda?ver=instalar');
+        assert.equal(sectionOf(matchRoute('/ajustes/lectura')), 'settings');
+        assert.equal(titleOf(matchRoute('/ajustes/lectura')), 'Ajustes');
+        assert.deepEqual(parentOf(matchRoute('/ajustes/lectura')), { path: '/ajustes', label: 'Ajustes' });
+    });
+
     it('knows the pages of deleting the account: the screen that hangs from Ajustes, and the page of the link in the email', () => {
         const token = 'ab'.repeat(32);
 

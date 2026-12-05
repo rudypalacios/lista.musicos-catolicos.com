@@ -68,6 +68,17 @@ const DRAWINGS = {
     eye: { shapes: [['path', { d: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z' }], ['circle', { cx: '12', cy: '12', r: '3' }]] },
     external: { shapes: [['path', { d: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5' }]] },
     copy: { shapes: [['rect', { x: '9', y: '9', width: '11', height: '11', rx: '2' }], ['path', { d: 'M5 15V6a2 2 0 0 1 2-2h9' }]] },
+    /** The categories of Ajustes: Lectura, Pantalla, Ayuda, and the search field */
+    text: { shapes: [['path', { d: 'M4 7h16M4 12h10M4 17h13' }]] },
+    sun: { shapes: [['circle', { cx: '12', cy: '12', r: '4' }], ['path', { d: 'M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5' }]] },
+    help: { shapes: [['circle', { cx: '12', cy: '12', r: '9' }], ['path', { d: 'M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01' }]] },
+    search: { shapes: [['circle', { cx: '11', cy: '11', r: '6' }], ['path', { d: 'M20 20l-4-4' }]] },
+    /** The instruments of Ajustes → Instrumentos, drawn with the same stroke as the rest */
+    guitar: { shapes: [['path', { d: 'M14 10l6-6M17 4l3 3' }], ['circle', { cx: '9', cy: '15', r: '5' }], ['path', { d: 'M9 13v4' }]] },
+    ukulele: { shapes: [['path', { d: 'M15 9l5-5M17 4l3 3' }], ['circle', { cx: '9.5', cy: '14.5', r: '4.5' }], ['path', { d: 'M9.5 13v3' }]] },
+    piano: { shapes: [['rect', { x: '3', y: '5', width: '18', height: '14', rx: '2' }], ['path', { d: 'M9 5v14M15 5v14' }]] },
+    mandolin: { shapes: [['path', { d: 'M15 9l5-5M17 4l3 3' }], ['path', { d: 'M5 14a4.5 4.5 0 0 1 8-2.5 4.5 4.5 0 0 1-2.5 8A4.5 4.5 0 0 1 5 14z' }], ['path', { d: 'M9 13l2 2' }]] },
+    banjo: { shapes: [['path', { d: 'M13 11l8-8M18 3l3 3' }], ['circle', { cx: '8.5', cy: '15.5', r: '5.5' }], ['circle', { cx: '8.5', cy: '15.5', r: '2' }]] },
     star: { shapes: [['path', { d: STAR }]] },
     'star-filled': { filled: true, shapes: [['path', { d: STAR }]] },
 } as const satisfies Record<string, Drawing>;

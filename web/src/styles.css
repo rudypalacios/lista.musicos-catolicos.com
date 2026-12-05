@@ -2745,6 +2745,299 @@ body {
     font-size: 1.2rem;
 }
 
+/*
+ * Ajustes as an index (the owner approved the mockup on 2026-12-05): the account card, a search and a row per category; a
+ * category is a screen of its own. On a phone the index and the category take turns; from 900px they sit side by side.
+ */
+.settings--index .settings__detail,
+.settings--section .settings__index {
+    display: none;
+}
+
+.settings__search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.5rem;
+    padding: 0 0.8rem;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.7rem;
+}
+
+.settings__search:focus-within {
+    border-color: var(--accent);
+}
+
+.settings__search-input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    background: none;
+    border: 0;
+    font: inherit;
+}
+
+.settings__search-input:focus {
+    outline: none;
+}
+
+.settings__sections[hidden],
+.settings__found[hidden] {
+    display: none;
+}
+
+.settings__title {
+    margin: 0.25rem 0 0.4rem;
+    font-size: 1.25rem;
+}
+
+/* A line of Ajustes: flat, with a rule under it, at least 44px */
+.srow {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 3.25rem;
+    padding: 0.4rem 0.2rem;
+    color: var(--text);
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+}
+
+.srow__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.4rem;
+    color: var(--muted);
+}
+
+.srow__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.srow__label {
+    font-weight: 600;
+}
+
+.srow small {
+    overflow: hidden;
+    font-size: 0.85rem;
+    text-overflow: ellipsis;
+}
+
+/* The categories (and the hits of the search) lead somewhere: a small arrow at the right */
+.srow--section,
+.srow--hit,
+.srow--link {
+    min-height: 4.25rem;
+}
+
+.srow--section > .icon:last-child,
+.srow--hit > .icon:last-child,
+.srow--link > .icon:last-child {
+    flex: none;
+    color: var(--muted);
+}
+
+.srow--section[aria-current='page'] {
+    background: var(--accent-soft);
+    border-radius: 0.7rem;
+}
+
+.srow--section[aria-current='page'] .srow__icon {
+    color: var(--accent);
+}
+
+.srow.is-found {
+    background: var(--accent-soft);
+    border-radius: 0.7rem;
+}
+
+.sgroup {
+    margin-top: 1.4rem;
+}
+
+.sgroup__head {
+    margin: 0 0 0.3rem;
+    padding: 0 0.2rem 0.35rem;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.sgroup__head span {
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.sgroup__sub {
+    margin: 1.1rem 0 0.2rem;
+    padding: 0 0.2rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.srow--master {
+    margin-top: 0.4rem;
+    padding: 0.5rem 0.8rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+}
+
+/* Instruments while "Mostrar diagramas" is off: kept, but dimmed and out of reach */
+.srows.is-off {
+    opacity: 0.45;
+}
+
+.switch {
+    appearance: none;
+    flex: none;
+    position: relative;
+    width: 2.9rem;
+    min-height: 0;
+    height: 1.7rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #3a404c;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 1.3rem;
+    height: 1.3rem;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.15s;
+}
+
+.switch:checked {
+    background: var(--accent);
+}
+
+.switch:checked::after {
+    transform: translateX(1.2rem);
+}
+
+.switch:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.switch:disabled {
+    cursor: default;
+}
+
+/* A few short options in one row, as the access screen's tabs */
+.srow--seg {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin: 0;
+}
+
+.srow--seg legend {
+    float: left;
+    padding: 0;
+}
+
+.segctl {
+    display: flex;
+    margin-left: auto;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+}
+
+.segctl__option {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 3.4rem;
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.segctl__option input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    min-height: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.segctl__option:has(input:checked) {
+    color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 700;
+}
+
+.segctl__option:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.pairs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0.5rem;
+}
+
+.pairs .pair {
+    margin-top: 0;
+}
+
+@media (min-width: 900px) {
+    .page.settings {
+        display: grid;
+        grid-template-columns: 21rem minmax(0, 1fr);
+        gap: 0 2rem;
+        align-items: start;
+        max-width: 64rem;
+    }
+
+    .settings--index .settings__detail,
+    .settings--section .settings__index {
+        display: block;
+    }
+
+    /* Beside the index there is nowhere to go back to: the bar says "Ajustes" */
+    #app:has(.settings--section) .bar__back {
+        display: none;
+    }
+
+    #app:has(.settings--section) .bar__title[hidden] {
+        display: block !important;
+    }
+}
+
 /* ===== Tools: the toolbar, which singing puts in a sheet ===== */
 .toolbar__extra {
     display: flex;

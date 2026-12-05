@@ -134,6 +134,18 @@ export function saveKeepAwake(on: boolean): void {
     chosen('keepAwake');
 }
 
+const DIAGRAMS = 'lista:diagramas';
+
+/** The master switch of chord diagrams ("Mostrar diagramas"): on by default; off, touching a chord does nothing anywhere in the app */
+export function readDiagrams(): boolean {
+    return read(DIAGRAMS) !== 'no';
+}
+
+export function saveDiagrams(on: boolean): void {
+    write(DIAGRAMS, on ? 'si' : 'no');
+    chosen('chordDiagrams');
+}
+
 const INSTRUMENTS_KEY = 'lista:instrumentos';
 const INSTRUMENT_TAB = 'lista:instrumento-visto';
 
@@ -193,7 +205,7 @@ function chosen(key: AccountSetting): void {
     listeners.forEach((listener) => listener(key));
 }
 
-const STORED_KEYS: Record<AccountSetting, string> = { notation: NOTATION, colors: LYRIC_COLOR, keepAwake: KEEP_AWAKE, instruments: INSTRUMENTS_KEY };
+const STORED_KEYS: Record<AccountSetting, string> = { notation: NOTATION, colors: LYRIC_COLOR, keepAwake: KEEP_AWAKE, instruments: INSTRUMENTS_KEY, chordDiagrams: DIAGRAMS };
 
 /** What this device holds of the settings that follow the account: only what was ever chosen here (the rest is the default) */
 export function heldAccountSettings(): Held {
@@ -203,7 +215,7 @@ export function heldAccountSettings(): Held {
         if (read(STORED_KEYS[key]) === null) {
             continue;
         }
-        const value = key === 'notation' ? readNotation() : key === 'colors' ? readLyricColor() : key === 'keepAwake' ? readKeepAwake() : readInstruments();
+        const value = key === 'notation' ? readNotation() : key === 'colors' ? readLyricColor() : key === 'keepAwake' ? readKeepAwake() : key === 'chordDiagrams' ? readDiagrams() : readInstruments();
         held[key] = { value, updatedAt: stamps[key] ?? 0 };
     }
 
@@ -218,6 +230,8 @@ export function keepAccountSetting(key: AccountSetting, choice: Chosen): void {
         write(LYRIC_COLOR, String(choice.value));
     } else if (key === 'keepAwake') {
         write(KEEP_AWAKE, choice.value === true ? 'si' : 'no');
+    } else if (key === 'chordDiagrams') {
+        write(DIAGRAMS, choice.value === true ? 'si' : 'no');
     } else {
         write(INSTRUMENTS_KEY, JSON.stringify(choice.value));
     }
