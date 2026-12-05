@@ -2648,22 +2648,6 @@ body {
     }
 }
 
-/*
- * A page of its own (the page of a shared link, which is a real page load) takes over from the one before with a short crossfade,
- * as the screens of the app do among themselves, instead of a blink. Browsers without cross-document transitions ignore it.
- */
-@view-transition {
-    navigation: auto;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    ::view-transition-group(*),
-    ::view-transition-old(*),
-    ::view-transition-new(*) {
-        animation: none;
-    }
-}
-
 /* ===== Settings ===== */
 .settings .choice {
     margin: 1rem 0 0;
