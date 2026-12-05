@@ -5508,3 +5508,153 @@ a.button.google-button {
 .sheet__body > .tone-control__step {
     display: inline-flex;
 }
+
+/* ===== How a chord is played: touching a chord of the lyrics opens its diagram (views/chord-diagram.ts) ===== */
+/* The touch area is 44px without moving the lyrics: the chord's own box is small, so a ring around it takes the touch */
+.song-sheet .ch[role='button'] {
+    position: relative;
+    cursor: pointer;
+}
+
+.song-sheet .ch[role='button']::after {
+    content: '';
+    position: absolute;
+    inset: -0.4rem -0.2rem -0.4rem -0.4rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+}
+
+.song-sheet .ch[role='button']:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+}
+
+.chord-dia__tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0 -0.25rem 0.5rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+}
+
+.chord-dia__tabs button {
+    flex: none;
+    min-height: 2.75rem;
+    padding: 0 0.85rem;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    font: inherit;
+    cursor: pointer;
+}
+
+.chord-dia__tabs button[aria-selected='true'] {
+    color: var(--accent);
+    font-weight: 600;
+    border-bottom-color: var(--accent);
+}
+
+.chord-dia__figure {
+    display: flex;
+    justify-content: center;
+    padding: 0.4rem 0;
+}
+
+.chord-dia__fretboard {
+    width: 11rem;
+    max-width: 100%;
+    height: auto;
+}
+
+.chord-dia__keys {
+    width: 100%;
+    max-width: 22rem;
+    height: auto;
+}
+
+.chord-dia__line {
+    stroke: var(--muted);
+    stroke-width: 1.2;
+}
+
+.chord-dia__nut {
+    stroke: var(--text);
+    stroke-width: 4;
+}
+
+.chord-dia__dot {
+    fill: var(--sheet-chord, var(--accent));
+}
+
+.chord-dia__open {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 1.4;
+}
+
+.chord-dia__mute {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+}
+
+.chord-dia__base {
+    fill: var(--muted);
+    font-size: 0.7rem;
+}
+
+.chord-dia__key {
+    fill: #f4f5f7;
+    stroke: #3a4150;
+    stroke-width: 1;
+}
+
+.chord-dia__key--black {
+    fill: #1b1e24;
+}
+
+.chord-dia__key.is-on {
+    fill: var(--sheet-chord, var(--accent));
+}
+
+.chord-dia__bass {
+    fill: none;
+    stroke: var(--sheet-chord, var(--accent));
+    stroke-width: 2;
+}
+
+.chord-dia__nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.chord-dia__caption {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 8rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.chord-dia__step {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--accent);
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.chord-dia__none {
+    margin: 0.6rem 0 0.4rem;
+    color: var(--muted);
+}
