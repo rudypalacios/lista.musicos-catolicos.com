@@ -6,6 +6,7 @@ import { checkMailView } from '../views/check-mail.ts';
 import { deleteAccountView } from '../views/delete-account.ts';
 import { editView } from '../views/edit.ts';
 import { importView } from '../views/import.ts';
+import { importSharedView } from '../views/import-shared.ts';
 import { installView } from '../views/install.ts';
 import { listView } from '../views/list.ts';
 import { listsView } from '../views/lists.ts';
@@ -64,6 +65,8 @@ export function routeView(data: App, route: Route, navigate: Navigate, account: 
             return Promise.resolve(editView(data, navigate, undefined, route));
         case 'import':
             return Promise.resolve(importView(data, navigate));
+        case 'import-shared':
+            return Promise.resolve(importSharedView(data, navigate, route.code));
         case 'view':
         case 'edit':
             return data.get(route.id).then((song) => {

@@ -228,3 +228,25 @@ describe('a shared list', () => {
         }
     });
 });
+
+describe('importing what a link shows', () => {
+    const code = '0123456789abcdef0123456789abcdef';
+
+    it('is an address of the app, read back from the one that is built', () => {
+        assert.deepEqual(matchRoute(paths.importShared(code)), { name: 'import-shared', code });
+        assert.deepEqual(matchRoute(`/importar/${code}/`), { name: 'import-shared', code });
+    });
+
+    it('refuses a code that is not one', () => {
+        for (const wrong of ['/importar', '/importar/', '/importar/abc', `/importar/${code.toUpperCase()}`, `/importar/${code}x`, `/importar/${code}/1`]) {
+            assert.equal(matchRoute(wrong).name, 'not-found', wrong);
+        }
+    });
+
+    it('hangs from Listados', () => {
+        const route = matchRoute(paths.importShared(code));
+
+        assert.equal(sectionOf(route), 'lists');
+        assert.deepEqual(parentOf(route), { path: paths.lists(), label: 'Listados' });
+    });
+});

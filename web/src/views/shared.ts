@@ -119,9 +119,9 @@ function createFold(): HTMLElement {
     return h('div', { class: 'pub-fold' }, open, panel);
 }
 
-/** "Imprimir": the two sheets the public site offers, for the musicians (with chords) and to hand out; it opens downwards */
+/** "Imprimir ▾": the two sheets the public site offers, for the musicians (with chords) and to hand out; it opens downwards. From 600px only: a phone has them in the "⋯" sheet */
 function printMenu(print: (version: PrintVersion) => void): HTMLElement {
-    const button = h('button', { type: 'button', class: 'pub-tool', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-label': 'Imprimir' }, icon('printer', 20));
+    const button = h('button', { type: 'button', class: 'button pub-print__button', 'aria-haspopup': 'true', 'aria-expanded': 'false' }, icon('printer', 16), 'Imprimir', icon('chevron-down', 16));
     const option = (label: string, hint: string, version: PrintVersion): HTMLElement => {
         const entry = h('button', { type: 'button', class: 'pub-print__option' }, label, h('small', {}, hint));
         entry.addEventListener('click', () => {
@@ -134,7 +134,7 @@ function printMenu(print: (version: PrintVersion) => void): HTMLElement {
     };
     const menu = h('span', { class: 'pub-print__menu', hidden: true },
         option('Con acordes', 'para los músicos', 'chords'), option('Solo letra', 'para repartir', 'lyrics'));
-    const wrapper = h('span', { class: 'pub-print' }, button, menu);
+    const wrapper = h('span', { class: 'pub-print pub-print--wide' }, button, menu);
     const fold = (): void => {
         menu.hidden = true;
         button.setAttribute('aria-expanded', 'false');
@@ -249,19 +249,38 @@ export function startShared(root: HTMLElement, code: string): void {
         // Where the list comes from: the server, or the copy kept here; and that it can be read with no connection
         const note = fromCopy === null ? null : copyNote(fromCopy.offline, fromCopy.savedAt);
         const sub = `${countLabel(rows.length)} · Actualizado el ${updatedLabel(data.updatedAt)}`;
-        // "Cantar" where the list of the app has it: at the right of the row of the count
+        // The actions stack under the data line: "Cantar", "Importar" and the print choices ("Imprimir ▾" from 600px, "⋯" on a phone)
         const sing = data.withLyrics && rows.length > 0
             ? [h('a', { class: 'button button--primary', 'data-link': true, href: paths.shared(code, 1) }, icon('play', 16), 'Cantar')]
             : [];
+        // "Importar" takes the list into the person's own account (or this device): it leaves for the app, which loads on its own like the member's menu
+        const importIn = rows.length > 0
+            ? [h('a', { class: 'button', href: paths.importShared(code) }, icon('download', 16), 'Importar')]
+            : [];
+
+        const printSheet = createSheet('Imprimir el listado');
+        const printTools: HTMLElement[] = [];
+        if (data.withLyrics && rows.length > 0) {
+            const pick = (version: PrintVersion): void => printSheet.close(() => print(version));
+            const more = h('button', { type: 'button', class: 'button pub-print__more', 'aria-label': 'Más opciones' }, icon('more', 22));
+            more.addEventListener('click', () => {
+                printSheet.body.replaceChildren(sheetHead(data.title), sheetList(
+                    sheetAction('printer', 'Imprimir con acordes', () => pick('chords'), { hint: 'para los músicos' }),
+                    sheetAction('printer', 'Imprimir solo la letra', () => pick('lyrics'), { hint: 'para repartir' })));
+                printSheet.open(more);
+            });
+            printTools.push(more, printMenu(print));
+        }
 
         showWith(
             member === null ? null : memberMenu(member),
             member === null ? header() : memberBar(),
             h('main', { class: 'pub-main', id: 'main' }, h('div', { class: 'pub-wrap' }, h('div', { class: 'pub-page' },
-                h('div', { class: 'pub-kick' }, h('span', {}, 'Listado compartido'), ...(data.withLyrics && rows.length > 0 ? [printMenu(print)] : [])),
+                h('div', { class: 'pub-kick' }, h('span', {}, 'Listado compartido')),
                 h('h1', { class: 'pub-title' }, data.title),
                 h('div', { class: 'setlist-head__meta pub-meta' },
-                    h('p', { class: 'pub-sub' }, sub, ...(note === null ? [' · ', h('b', { class: 'pub-ok' }, 'Disponible sin conexión')] : [])), ...sing),
+                    h('p', { class: 'pub-sub' }, sub, ...(note === null ? [' · ', h('b', { class: 'pub-ok' }, 'Disponible sin conexión')] : []))),
+                ...(sing.length + importIn.length + printTools.length === 0 ? [] : [h('div', { class: 'pub-actions' }, ...sing, ...importIn, ...printTools)]),
                 ...(note === null ? [] : [h('p', { class: 'pub-offline', role: 'status' }, icon('info', 16), h('span', {}, h('b', {}, note.lead), note.rest))]),
                 ...(data.withLyrics ? [] : [h('p', { class: 'pub-banner' }, icon('info', 20),
                     h('span', {}, 'Quien lo compartió eligió mostrar solo el orden, sin letras ni acordes.'))]),
@@ -270,10 +289,12 @@ export function startShared(root: HTMLElement, code: string): void {
                 ...(member === null ? [] : [h('p', { class: 'pub-rights' }, RIGHTS)])))),
             listenSheet.element,
             menuSheet.element,
+            printSheet.element,
         );
         dispose = () => {
             listenSheet.release();
             menuSheet.release();
+            printSheet.release();
         };
     };
 

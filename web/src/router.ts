@@ -12,6 +12,8 @@ export type Route =
     | { name: 'list' }
     | { name: 'new'; into?: Placement; title?: string }
     | { name: 'import' }
+    /** Importing what a link shows (`/importar/:code`): the preview, then the songs and the list are the person's own */
+    | { name: 'import-shared'; code: string }
     | { name: 'view'; id: string }
     | { name: 'edit'; id: string; back?: string }
     | { name: 'lists' }
@@ -53,6 +55,10 @@ export function matchRoute(path: string, search = ''): Route {
     }
     if (clean === '/cantos/importar') {
         return { name: 'import' };
+    }
+    const importShared = /^\/importar\/([0-9a-f]{32})$/.exec(clean);
+    if (importShared?.[1] !== undefined) {
+        return { name: 'import-shared', code: importShared[1] };
     }
     const view = new RegExp(`^/cantos/${ID}$`).exec(clean);
     if (view?.[1] !== undefined) {
@@ -190,6 +196,8 @@ export const paths = {
     /** Where a new account lands: was the confirmation link sent? */
     checkMail: (sent: boolean): string => (sent ? '/ajustes/correo' : '/ajustes/correo?enviado=0'),
     /** What a visitor opens: a list somebody shared, or its `n`-th song (from 1) */
+    /** Importing what a link shows into the account */
+    importShared: (code: string): string => `/importar/${code}`,
     shared: (code: string, n?: number): string => (n === undefined ? `/c/${code}` : `/c/${code}/${n}`),
 };
 
@@ -203,6 +211,7 @@ export function sectionOf(route: Route): 'songs' | 'lists' | 'settings' {
         case 'sections':
         case 'add':
         case 'perform':
+        case 'import-shared':
             return 'lists';
         case 'settings':
         case 'install':
@@ -255,6 +264,7 @@ export function parentOf(route: Route): { path: string; label: string } | null {
         case 'sections':
             return { path: paths.setlist(route.id), label: 'Listado' };
         case 'templates':
+        case 'import-shared':
             return { path: paths.lists(), label: 'Listados' };
         case 'template':
             return { path: paths.templates(), label: 'Plantillas' };
