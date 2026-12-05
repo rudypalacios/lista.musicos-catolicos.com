@@ -56,7 +56,7 @@ async function copy(text: string, field: HTMLElement): Promise<boolean> {
  * way to stop sharing, which kills the link for good. A song has no such choice: its lyrics and chords always go with it,
  * since a song without them shows nothing. Sharing is a thing the server does, so it needs a connection.
  */
-export function createShareSheet(): ShareSheet {
+export function createShareSheet(onChange?: () => void): ShareSheet {
     const sheet = createSheet('Compartir', undefined, { anchored: true });
     sheet.element.classList.add('sheet-layer--window');
     let target: SharedTarget | null = null;
@@ -146,6 +146,7 @@ export function createShareSheet(): ShareSheet {
                             .then(() => {
                                 showToast('Ya no se comparte', 3000, true);
                                 sheet.close();
+                                onChange?.();
                             })
                             .catch((failure: unknown) => failed(failure, () => void load()));
                     });

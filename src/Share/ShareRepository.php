@@ -44,6 +44,36 @@ final class ShareRepository
     }
 
     /**
+     * Every list the user shares now, newest link first: what "Compartidos → Por mí" lists. A deleted list is not there
+     * (its link already answers 404), and neither is a stopped link.
+     *
+     * @return list<array{id: string, title: string, code: string, withLyrics: bool, createdAt: int}>
+     */
+    public function activeOf(string $userId): array
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT s.code, s.with_lyrics, s.created_at, l.id, l.title FROM shares s '
+            . 'JOIN setlists l ON l.id = s.setlist_id AND l.user_id = s.user_id '
+            . 'WHERE s.user_id = ? AND s.revoked_at IS NULL AND l.deleted_at IS NULL '
+            . 'ORDER BY s.created_at DESC, s.code'
+        );
+        $statement->execute([$userId]);
+
+        $rows = [];
+        foreach ($statement->fetchAll() as $row) {
+            $rows[] = [
+                'id' => (string) $row['id'],
+                'title' => (string) $row['title'],
+                'code' => (string) $row['code'],
+                'withLyrics' => (int) $row['with_lyrics'] === 1,
+                'createdAt' => (int) $row['created_at'],
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
      * Shares the list, or changes what an existing share carries (its link stays the same). Null when the list is not
      * the user's, is not on the server yet, or was deleted.
      *

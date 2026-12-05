@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { CODE_PATTERN, shareFailure, shareSummary, shareUrl } from '../src/share.ts';
+import { CODE_PATTERN, shareFailure, sharedByMe, shareSummary, shareUrl } from '../src/share.ts';
 
 describe('shareUrl', () => {
     it('is the address of this site and the code', () => {
@@ -30,5 +30,23 @@ describe('shareFailure', () => {
         assert.equal(shareFailure({ status: 404, message: 'Este listado todavía no está en el servidor.' }), 'Este listado todavía no está en el servidor.');
         assert.match(shareFailure({ status: 401, message: 'Inicia sesión para continuar.' }), /iniciar sesión con tu cuenta/);
         assert.match(shareFailure(null), /No se pudo compartir/);
+    });
+});
+
+describe('sharedByMe', () => {
+    it('puts lists and songs in one row list, the latest link first, saying what each carries', () => {
+        const rows = sharedByMe({
+            lists: [
+                { id: 'l1', title: 'Misa', code: 'a', withLyrics: true, createdAt: 10 },
+                { id: 'l2', title: 'Rosario', code: 'b', withLyrics: false, createdAt: 30 },
+            ],
+            songs: [
+                { id: 's1', title: 'Pan de vida', author: '', code: 'c', createdAt: 20 },
+                { id: 's2', title: 'Ven', author: 'Ana', code: 'd', createdAt: 5 },
+            ],
+        });
+        assert.deepEqual(rows.map((row) => row.title), ['Rosario', 'Pan de vida', 'Misa', 'Ven']);
+        assert.deepEqual(rows.map((row) => row.detail), ['Listado · solo el orden', 'Canto', 'Listado · con letra y acordes', 'Canto · Ana']);
+        assert.deepEqual(sharedByMe({ lists: [], songs: [] }), []);
     });
 });

@@ -169,6 +169,48 @@ final class ShareApiTest extends TestCase
         $this->assertSame(404, $this->read(str_repeat('a', 32))->getStatusCode());
     }
 
+    /**
+     * @param array<string, string> $cookies
+     * @return array<string, mixed>
+     */
+    private function index(array $cookies): array
+    {
+        return $this->body($this->call('GET', '/api/shares', null, $cookies));
+    }
+
+    public function testTheIndexListsOnlyTheLinksThatAreOnForTheSignedInPerson(): void
+    {
+        $this->assertSame(401, $this->call('GET', '/api/shares')->getStatusCode());
+
+        $cookies = $this->owner();
+        $this->seed($cookies);
+        $this->assertSame(['lists' => [], 'songs' => []], $this->index($cookies));
+
+        $code = $this->share($cookies, false);
+        $put = $this->call('PUT', '/api/songs/' . self::SONG_TWO . '/share', [], $cookies);
+        $songCode = (string) $this->body($put)['code'];
+
+        /** @var array{lists: list<array<string, mixed>>, songs: list<array<string, mixed>>} $index */
+        $index = $this->body($this->call('GET', '/api/shares', null, $cookies));
+        $this->assertCount(1, $index['lists']);
+        $this->assertSame(
+            ['id' => self::LIST_ID, 'title' => 'Misa del 1 de noviembre', 'code' => $code, 'withLyrics' => false],
+            array_diff_key($index['lists'][0], ['createdAt' => 0])
+        );
+        $this->assertSame(
+            ['id' => self::SONG_TWO, 'title' => 'Pan de vida', 'author' => '', 'code' => $songCode],
+            array_diff_key($index['songs'][0], ['createdAt' => 0])
+        );
+
+        // A stopped link, and a list that was deleted, leave it
+        $this->call('DELETE', '/api/songs/' . self::SONG_TWO . '/share', [], $cookies);
+        $this->call('POST', '/api/sync', ['setlists' => [[
+            'id' => self::LIST_ID, 'title' => 'x', 'items' => [], 'parts' => [],
+            'updatedAt' => 1_800_000_000_000, 'deleted' => true,
+        ]]], $cookies);
+        $this->assertSame(['lists' => [], 'songs' => []], $this->index($cookies));
+    }
+
     public function testASharedListIsReadWithNoSession(): void
     {
         $cookies = $this->owner();

@@ -38,3 +38,34 @@ export function shareFailure(failure: { status: number; message: string } | null
 
     return failure.message;
 }
+
+/** What `GET /api/shares` says: every link the person has on, newest first (a list carries `withLyrics`; a song's words always go) */
+export interface SharesIndex {
+    lists: Array<{ id: string; title: string; code: string; withLyrics: boolean; createdAt: number }>;
+    songs: Array<{ id: string; title: string; author: string; code: string; createdAt: number }>;
+}
+
+/** One row of "Compartidos → Por mí": a list or a song, with what its link carries */
+export interface SharedByMe {
+    kind: 'list' | 'song';
+    id: string;
+    title: string;
+    code: string;
+    /** The second line of the row */
+    detail: string;
+    createdAt: number;
+}
+
+/** The two kinds of link in one list, the latest given first */
+export function sharedByMe(index: SharesIndex): SharedByMe[] {
+    const lists = index.lists.map((list): SharedByMe => ({
+        kind: 'list', id: list.id, title: list.title, code: list.code, createdAt: list.createdAt,
+        detail: list.withLyrics ? 'Listado · con letra y acordes' : 'Listado · solo el orden',
+    }));
+    const songs = index.songs.map((song): SharedByMe => ({
+        kind: 'song', id: song.id, title: song.title, code: song.code, createdAt: song.createdAt,
+        detail: song.author === '' ? 'Canto' : `Canto · ${song.author}`,
+    }));
+
+    return [...lists, ...songs].sort((a, b) => b.createdAt - a.createdAt);
+}

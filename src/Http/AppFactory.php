@@ -35,6 +35,7 @@ use App\Http\Actions\ResendVerificationAction;
 use App\Http\Actions\ResetPasswordAction;
 use App\Http\Actions\ShareEnableAction;
 use App\Http\Actions\ShareRevokeAction;
+use App\Http\Actions\SharesIndexAction;
 use App\Http\Actions\SettingsAction;
 use App\Http\Actions\ShareStatusAction;
 use App\Http\Actions\SharedViewAction;
@@ -160,6 +161,9 @@ final class AppFactory
             $api->get('/me', new MeAction())->add(new RequireUser($authenticator, true));
             $api->get('/sync', new PullAction($feed))->add(new RequireUser($authenticator));
             $api->post('/sync', new PushAction($songs, $setlists, $templates))->add(new RequireUser($authenticator));
+
+            // Every link the person has on, lists and songs ("Compartidos → Por mí")
+            $api->get('/shares', new SharesIndexAction($shares, $songShares))->add(new RequireUser($authenticator));
 
             // The settings of Ajustes that follow the person to every device
             $setting = new SettingsAction($settings);

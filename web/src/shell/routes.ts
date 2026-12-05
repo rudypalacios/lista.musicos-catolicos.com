@@ -13,6 +13,7 @@ import { listsView } from '../views/lists.ts';
 import { performView } from '../views/perform.ts';
 import { sectionsView } from '../views/sections.ts';
 import { setlistView } from '../views/setlist.ts';
+import { sharesView } from '../views/shares.ts';
 import { settingsView } from '../views/settings.ts';
 import { templateView } from '../views/template.ts';
 import { templatesView } from '../views/templates.ts';
@@ -25,6 +26,8 @@ export function routeView(data: App, route: Route, navigate: Navigate, account: 
     switch (route.name) {
         case 'lists':
             return Promise.resolve(listsView(data, navigate));
+        case 'shares':
+            return Promise.resolve(sharesView(account));
         case 'setlist':
         case 'sections':
         case 'add':

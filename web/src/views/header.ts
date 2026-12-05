@@ -27,15 +27,16 @@ export interface HeaderOptions {
     onSignUp: () => void;
 }
 
-/** The three entries of the menu (the page of a shared list draws the same ones for who is signed in) */
-export const MENU_ENTRIES: ReadonlyArray<{ section: 'songs' | 'lists' | 'settings'; label: string; path: string; glyph: IconName }> = [
+/** The four entries of the menu (the page of a shared list draws the same ones for who is signed in) */
+export const MENU_ENTRIES: ReadonlyArray<{ section: 'songs' | 'lists' | 'shares' | 'settings'; label: string; path: string; glyph: IconName }> = [
     { section: 'songs', label: 'Cantos', path: paths.list(), glyph: 'music' },
     { section: 'lists', label: 'Listados', path: paths.lists(), glyph: 'list' },
+    { section: 'shares', label: 'Compartidos', path: paths.shares(), glyph: 'share' },
     { section: 'settings', label: 'Ajustes', path: paths.settings(), glyph: 'settings' },
 ];
 
 /**
- * The frame's menu and bar. The menu has three entries (Cantos, Listados, Ajustes): at the bottom of
+ * The frame's menu and bar. The menu has four entries (Cantos, Listados, Compartidos, Ajustes): at the bottom of
  * a phone, where the thumb is, and only on the screens of the menu itself (a song or a list takes the
  * whole height and has its way back); at the left of a wide screen, always there. The bar says the
  * name of the screen, or on a screen that hangs from another, the way back to it, and holds a dot

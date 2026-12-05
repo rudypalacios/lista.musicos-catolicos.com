@@ -179,7 +179,7 @@ const menu = (page: Page) => page.getByRole('navigation', { name: 'Menú' });
  * itself: a screen that hangs from another (a song, a list) has only the way back, so this goes back
  * until the menu is there, as a person does.
  */
-export async function openSection(page: Page, name: 'Cantos' | 'Listados' | 'Ajustes'): Promise<void> {
+export async function openSection(page: Page, name: 'Cantos' | 'Listados' | 'Compartidos' | 'Ajustes'): Promise<void> {
     const entry = menu(page).getByRole('link', { name, exact: true });
     for (let hops = 0; hops < 4 && !(await entry.isVisible()); hops++) {
         await page.locator('.bar__back').click();

@@ -119,7 +119,27 @@ try {
     const heights = await visitor.evaluate(() => Array.from(document.querySelectorAll('.pub-page .item')).map((item) => Math.round(item.getBoundingClientRect().height)));
     assert.ok(heights.every((height) => height >= 72), `rows are at least 4.5rem high: ${heights.join(', ')}`);
     assert.equal(await visitor.locator('.pub-page .button--primary').textContent(), 'Cantar', '"Cantar" is in the row of the count');
-    pass('visitor: "Accede a tu cuenta" at the right of the bar, author and key on one line, every row at least 4.5rem, "Cantar" beside the count');
+    // The actions: the same size on every button; a phone has the "⋯", from 600px "Imprimir ▾" takes its place
+    const actions = async (): Promise<{ sizes: string[]; names: string[]; more: boolean; print: boolean }> => visitor.evaluate(() => {
+        const shown = (element: Element): boolean => (element as HTMLElement).offsetParent !== null;
+        const buttons = Array.from(document.querySelectorAll('.pub-actions .button')).filter(shown);
+
+        return {
+            sizes: buttons.map((button) => `${getComputedStyle(button).fontSize}/${Math.round(button.getBoundingClientRect().height)}`),
+            names: buttons.map((button) => (button.textContent ?? '').trim() || (button.getAttribute('aria-label') ?? '')),
+            more: buttons.some((button) => button.classList.contains('pub-print__more')),
+            print: buttons.some((button) => button.classList.contains('pub-print__button')),
+        };
+    });
+    const onPhone = await actions();
+    assert.deepEqual(onPhone.names, ['Cantar', 'Importar', 'Más opciones'], 'a phone: Cantar, Importar and the "⋯"');
+    assert.equal(new Set(onPhone.sizes).size, 1, `the buttons are of one size: ${onPhone.sizes.join(', ')}`);
+    await visitor.setViewportSize({ width: 900, height: 800 });
+    const wide = await actions();
+    assert.deepEqual(wide.names, ['Cantar', 'Importar', 'Imprimir'], 'a wide window: Cantar, Importar, Imprimir and no "⋯"');
+    assert.equal(new Set(wide.sizes).size, 1, `the buttons are of one size: ${wide.sizes.join(', ')}`);
+    await visitor.setViewportSize({ width: 390, height: 844 });
+    pass('visitor: "Accede a tu cuenta" at the right of the bar, author and key on one line, every row at least 4.5rem, "Cantar" beside the count, the actions of one size');
 
     // Signed in on this browser (the owner's context holds the session): the page is dressed as the app, Listados marked, with its way back
     const member = await owner.context().newPage();
@@ -333,11 +353,23 @@ try {
     assert.equal(await visitor.locator('.song-sheet').count(), 0, 'the lyrics are not there even when the address of a song is asked');
     pass('switching the lyrics off changes what the same link shows, even for the address of a song');
 
+    // ----- "Compartidos → Por mí" lists the link, and its "⋯" is the same sheet -----
+    await owner.keyboard.press('Escape');
+    await openSection(owner, 'Compartidos');
+    await owner.getByRole('heading', { name: 'Compartidos' }).waitFor();
+    await owner.getByText('Listado · solo el orden').waitFor();
+    assert.equal(await owner.locator('.lrow__title', { hasText: TITLE }).count(), 1, 'the shared list is a row');
+    await owner.getByRole('button', { name: `Más opciones: ${TITLE}` }).click();
+    await owner.getByText('Compartido · solo el orden').waitFor();
+    pass('Compartidos: the link the person has on is a row that says what it carries, and its "⋯" opens the share sheet');
+
     // ----- the owner stops sharing -----
     await owner.getByRole('button', { name: 'Dejar de compartir' }).click();
     await owner.getByRole('alertdialog').waitFor();
     await owner.locator('.confirm__buttons .button--danger-solid').click();
     await owner.getByText('Ya no se comparte').waitFor();
+    await owner.getByText('Todavía no compartes nada').waitFor();
+    pass('Compartidos: stopping the link takes its row away');
     await visitor.goto(url);
     await visitor.getByText('Este enlace ya no existe').waitFor();
     const stopped = await visitor.locator('.pub-gone').textContent();
