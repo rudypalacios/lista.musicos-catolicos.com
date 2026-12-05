@@ -235,6 +235,24 @@ export class Setlists {
         });
     }
 
+    /**
+     * A new list made from another one that is already worked out (an import from a link): its items come with their keys and
+     * divided pages, in one write. @throws ValidationError (as a rejected promise) for too many songs or an item in a section the list lacks
+     */
+    createFromItems(draft: Partial<SetlistDraft>, parts: readonly PartDef[], items: readonly SetlistItem[]): Promise<Setlist> {
+        return this.serial(async () => {
+            if (items.length > LIMITS.items) {
+                throw new ValidationError(`Un listado admite hasta ${LIMITS.items} cantos.`);
+            }
+            const known = new Set(parts.map((part) => part.id));
+            if (items.some((item) => !known.has(item.part))) {
+                throw new ValidationError('Una sección del listado no existe.');
+            }
+
+            return this.make(draft, parts, items);
+        });
+    }
+
     private async make(draft: Partial<SetlistDraft>, parts: readonly PartDef[], items: readonly SetlistItem[]): Promise<Setlist> {
         const eventDate = draft.eventDate === undefined ? today(new Date(this.now())) : draft.eventDate;
         const list: Setlist = {

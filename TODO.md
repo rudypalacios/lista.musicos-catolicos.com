@@ -90,6 +90,18 @@ the owner one complete list of what to try on the iPad. Until then only the Andr
 
 ## Small things to do when convenient
 
+- [x] **Import what a link shows** (phase 1 of "Compartidos e Importar"; the owner approved the plan and the mockup of the preview on 2026-12-04: `web/src/import-shared.ts` (pure),
+      `views/import-shared.ts`, route `/importar/:code`, `Setlists.createFromItems`, `tests/e2e/import-shared.ts`). The visitor's page has an "Importar" button beside "Cantar"; it leaves for
+      the app (the visitor's page holds no data of the device), which opens the preview: one mark per song, and a song the person already has starts unmarked as "Ya lo tienes" (the same title and
+      author and, when the link carries the lyrics, the same lyrics; with no lyrics only title and author), so the new list uses theirs unless they mark it for another copy. It copies only what the
+      link carries (title, author, lyrics if shared, key of each song in the list, sections, order, divided pages); tags, notes and "mi tono" of the owner never travel. A link with no lyrics imports
+      songs with title and author only. It writes to the device like any song, so it works signed in, offline (from the visitor's reading copy) and with no account (a guest, who is asked about it
+      when they sign up). Songs come in as drafts, as in every import. **Open:** the entry point for a single shared song (its page is the singing reader, whose "⋯" sheet is locked); the route and the
+      preview already handle `kind: 'song'`, and "Compartidos conmigo" (phase 3) will link to it. `/privacidad` says that a visitor can import a copy (updated 4 December 2026).
+- [ ] **Compartidos e Importar, phases 2 and 3** (plan: the Claude Doc "Lista: compartir por correo e importar"; mockup approved 2026-12-04): Compartidos becomes a 4th destination of the menu
+      (bottom bar and rail, after Listados; `DESIGN-LOCK.md` "Menu" changes in that PR) with "Conmigo | Por mí". Phase 2: "Por mí" (`GET /api/shares`: the person's active links, copy and stop).
+      Phase 3: "Conmigo" (`opened_shares (user_id, code, …)`, no emails, hidden who shared; a stopped link stays as "Ya no está disponible" until removed; `/privacidad` gets a sentence).
+
 - [x] **Verse numbers instead of "Verso N" labels** (`sheet.css`, end of file; the owner chose version E of the mockup on 2026-11-21 and asked for it everywhere a
       processed song is shown: the song page, the editor preview, the import review, a shared list, singing). Each stanza is numbered (1., 2.…) as on paper and the label
       is not drawn; a label that is not "Verso N" still is. The number hangs in the sheet's own left padding (`--verse-gutter`, 1.5em; 1.9em from 900px, where the chorus rule

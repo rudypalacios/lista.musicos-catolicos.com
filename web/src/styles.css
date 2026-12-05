@@ -4582,6 +4582,48 @@ button.srow__tool:disabled {
     position: relative;
 }
 
+/* The actions of the list stack under the data line (the owner chose it, 2026-12-04): Cantar, Importar and the print choices */
+.pub-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.5rem 0 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line-soft);
+}
+
+.pub-actions .button--primary {
+    gap: 0.5rem;
+    font-weight: 700;
+}
+
+.pub-print__button {
+    gap: 0.4rem;
+}
+
+/* A phone has the two sheets in the "⋯"; from 600px "Imprimir ▾" says it in words */
+.pub-print--wide {
+    display: none;
+}
+
+@media (min-width: 600px) {
+    .pub-print--wide {
+        display: inline-block;
+    }
+
+    .pub-print__more {
+        display: none;
+    }
+}
+
+.pub-print--wide .pub-print__menu {
+    top: 100%;
+    right: auto;
+    left: 0;
+    margin-top: 0.25rem;
+}
+
 .pub-print__menu {
     position: absolute;
     top: 3rem;
