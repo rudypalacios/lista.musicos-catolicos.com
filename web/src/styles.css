@@ -4593,9 +4593,19 @@ button.srow__tool:disabled {
     border-bottom: 1px solid var(--line-soft);
 }
 
+.pub-actions .button {
+    /* The page reads at 1.0625rem; its buttons are the app's size, as "Cantar" of the list screen */
+    font-size: 1rem;
+}
+
 .pub-actions .button--primary {
     gap: 0.5rem;
     font-weight: 700;
+}
+
+button.button.pub-print__more {
+    min-width: 2.75rem;
+    padding: 0;
 }
 
 .pub-print__button {
@@ -4612,7 +4622,7 @@ button.srow__tool:disabled {
         display: inline-block;
     }
 
-    .pub-print__more {
+    button.button.pub-print__more {
         display: none;
     }
 }
