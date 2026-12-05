@@ -6,7 +6,7 @@
  *     npm run build && node tests/e2e/settings.ts
  */
 import assert from 'node:assert/strict';
-import { newList, chromium, enforcePolicy, openSection, openSongMenu, reporter, signIn, startServer, synced } from './lib.ts';
+import { newList, chromium, enforcePolicy, openSection, openSetting, openSongMenu, reporter, signIn, startServer, synced } from './lib.ts';
 import type { Page } from 'playwright';
 
 const server = await startServer(18094);
@@ -31,9 +31,8 @@ async function openSong(page: Page, title: string): Promise<void> {
     await page.locator('#song-sheet .ch').first().waitFor();
 }
 
-async function setting(page: Page, label: string): Promise<void> {
-    await openSection(page, 'Ajustes');
-    await page.getByRole('heading', { name: 'Ajustes' }).waitFor();
+async function setting(page: Page, category: 'Lectura' | 'Pantalla', label: string): Promise<void> {
+    await openSetting(page, category);
     await page.getByLabel(label).check();
 }
 
@@ -84,8 +83,7 @@ try {
     await createSong(page, 'Camino largo', LONG);
 
     // ----- chord names -----
-    await openSection(page, 'Ajustes');
-    await page.getByRole('heading', { name: 'Ajustes' }).waitFor();
+    await openSetting(page, 'Lectura');
     assert.equal(await page.getByRole('link', { name: 'Cantos', exact: true }).getAttribute('aria-current'), null);
     assert.equal((await page.locator('.settings__sample .ch').first().textContent()), 'Do');
     await page.getByLabel('C, D, E').check();
@@ -94,7 +92,7 @@ try {
     await openSong(page, 'Puerta corta');
     assert.equal(await page.locator('#song-sheet .ch').first().textContent(), 'C');
     pass('the chord names are a setting, shown in an example and used by the songs');
-    await setting(page, 'Do, Re, Mi');
+    await setting(page, 'Lectura', 'Do, Re, Mi');
 
     // ----- reading colours: a pair of lyrics and chords -----
     const cards = await page.evaluate(() => Array.from(document.querySelectorAll('.pair')).map((node) => node.textContent?.trim()));
@@ -117,7 +115,7 @@ try {
     assert.equal(await page.locator('#song-sheet .lyr').first().evaluate((el) => getComputedStyle(el).color), 'rgb(255, 212, 121)');
     assert.equal(await page.locator('#song-sheet .ch').first().evaluate((el) => getComputedStyle(el).color), 'rgb(143, 208, 255)');
     pass('a pair of colours applies to the lyrics and to the chords, and survives a reload');
-    await setting(page, 'Clásico');
+    await setting(page, 'Lectura', 'Clásico');
     assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--lyric-color')), '');
     assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--chord-color')), '');
 
@@ -125,11 +123,11 @@ try {
     await openSong(page, 'Puerta corta');
     await settled(page);
     assert.equal(await has(page, '.viewer-content.is-columns'), false, 'a short song stays in one column on auto');
-    await setting(page, 'Siempre dos');
+    await setting(page, 'Pantalla', 'Dos');
     await openSong(page, 'Puerta corta');
     await settled(page);
     assert.equal(await has(page, '.viewer-content.is-columns'), true, 'two columns even for a short song');
-    await setting(page, 'Siempre una');
+    await setting(page, 'Pantalla', 'Una');
     await openSong(page, 'Camino largo');
     await settled(page);
     assert.equal(await has(page, '.viewer-content.is-columns'), false, 'one column even for a long song');
@@ -138,7 +136,7 @@ try {
     pass('the columns setting forces one or two columns on a wide screen');
 
     // The quick button in the reader cycles auto → 2 → 1 and is remembered
-    await setting(page, 'Automático (las que necesite el canto)');
+    await setting(page, 'Pantalla', 'Auto');
     await openSong(page, 'Puerta corta');
     // The button is in the sheet behind the song page's "⋯", which stays open while it is pressed
     await openSongMenu(page);
@@ -222,9 +220,8 @@ try {
     // Turning the setting off in Ajustes: singing asks for no lock
     await page.getByRole('link', { name: 'Volver al listado' }).click();
     await page.waitForFunction(() => (window as unknown as { __locks: { count: number } }).__locks.count === 0);
-    await openSection(page, 'Ajustes');
-    await page.getByRole('heading', { name: 'Ajustes' }).waitFor();
-    await page.getByLabel('Mantener la pantalla encendida al leer o cantar un canto').uncheck();
+    await openSetting(page, 'Pantalla');
+    await page.getByLabel('Mantener la pantalla encendida').uncheck();
     await openSection(page, 'Listados');
     await page.locator('.lrow__link').first().click();
     await page.getByRole('link', { name: 'Cantar' }).click();

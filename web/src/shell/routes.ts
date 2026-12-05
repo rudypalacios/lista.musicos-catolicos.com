@@ -59,7 +59,9 @@ export function routeView(data: App, route: Route, navigate: Navigate, account: 
         case 'check-mail':
             return Promise.resolve(checkMailView({ email: account.email ?? '', sent: route.sent, onContinue: () => navigate(paths.list()) }));
         case 'settings':
-            return Promise.resolve(settingsView(data, account, navigate));
+            return Promise.resolve(settingsView(data, account, navigate, { section: null }));
+        case 'settings-section':
+            return Promise.resolve(settingsView(data, account, navigate, { section: route.section, focus: route.focus }));
         case 'delete-account':
             return Promise.resolve(deleteAccountView(data, account));
         case 'list':

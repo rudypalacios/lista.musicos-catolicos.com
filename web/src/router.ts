@@ -2,6 +2,8 @@
  * Paths of the app. The server answers any path that is not /api with the app shell, and the
  * service worker does the same offline, so these are real URLs that survive a reload.
  */
+import { isSettingsSection, type SettingsSection } from './settings-index.ts';
+
 /** Where a song being written from the picker of a part goes once it is saved */
 export interface Placement {
     setlist: string;
@@ -27,6 +29,8 @@ export type Route =
     | { name: 'perform'; id: string; n: number }
     | { name: 'install' }
     | { name: 'settings' }
+    /** One category of Ajustes (`/ajustes/lectura`…); `focus` is the setting the search sent the person to (`?ver=`) */
+    | { name: 'settings-section'; section: SettingsSection; focus?: string }
     /** A list somebody shared, read with no account (`/c/:code`), or one of its songs (`/c/:code/:n`, from 1) */
     | { name: 'shared'; code: string; n?: number }
     /** The link in the email that confirms an address (`/verificar/:token`): a page of its own, no app around it */
@@ -113,6 +117,12 @@ export function matchRoute(path: string, search = ''): Route {
     if (clean === '/ajustes') {
         return { name: 'settings' };
     }
+    const section = /^\/ajustes\/([a-z]+)$/.exec(clean)?.[1];
+    if (isSettingsSection(section)) {
+        const focus = new URLSearchParams(search).get('ver');
+
+        return focus !== null && /^[a-z]{1,20}$/.test(focus) ? { name: 'settings-section', section, focus } : { name: 'settings-section', section };
+    }
 
     // The codes of the links in the emails: 256 bits as 64 hex characters (src/Auth/EmailTokens.php)
     const verify = /^\/verificar\/([0-9a-f]{64})$/.exec(clean);
@@ -195,6 +205,7 @@ export const paths = {
     perform: (id: string, n: number): string => `/listados/${id}/cantar/${n}`,
     install: (): string => '/ayuda/instalar',
     settings: (): string => '/ajustes',
+    settingsSection: (section: SettingsSection, focus?: string): string => (focus === undefined ? `/ajustes/${section}` : `/ajustes/${section}?ver=${focus}`),
     /** How the app uses a person's data */
     privacy: (): string => '/privacidad',
     /** Deleting the account (from Ajustes) */
@@ -222,6 +233,7 @@ export function sectionOf(route: Route): 'songs' | 'lists' | 'shares' | 'setting
         case 'import-shared':
             return 'lists';
         case 'settings':
+        case 'settings-section':
         case 'install':
         case 'check-mail':
         case 'delete-account':
@@ -241,6 +253,7 @@ export function titleOf(route: Route): string {
         case 'shares':
             return 'Compartidos';
         case 'settings':
+        case 'settings-section':
             return 'Ajustes';
         default:
             return 'Lista';
@@ -278,6 +291,7 @@ export function parentOf(route: Route): { path: string; label: string } | null {
             return { path: paths.lists(), label: 'Listados' };
         case 'template':
             return { path: paths.templates(), label: 'Plantillas' };
+        case 'settings-section':
         case 'install':
         case 'check-mail':
         case 'delete-account':

@@ -79,6 +79,16 @@ describe('syncing the settings with the account', () => {
         assert.equal(server.held['notation']?.value, 'english');
     });
 
+    it('brings the master switch of the chord diagrams, on until someone turns it off', async () => {
+        assert.equal(prefs.readDiagrams(), true);
+        const server = fakeServer({ chordDiagrams: { value: false, updatedAt: 700 } });
+        assert.deepEqual(await syncAccountSettings(server), ['chordDiagrams']);
+        assert.equal(prefs.readDiagrams(), false);
+        prefs.saveDiagrams(true);
+        await syncAccountSettings(server, Date.now() + 5_000);
+        assert.equal(server.held['chordDiagrams']?.value, true, 'a later choice here goes to the account');
+    });
+
     it('tells the app when a setting is chosen here', () => {
         const heard: string[] = [];
         prefs.onAccountSettingChosen((key) => heard.push(key));

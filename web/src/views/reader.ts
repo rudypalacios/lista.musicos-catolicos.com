@@ -7,7 +7,7 @@ import { authorLine, h, setSheet } from '../dom.ts';
 import { icon } from '../icons.ts';
 import { clearFit, DEFAULT_LIMITS, fitToStage, isWide, type ColumnMode } from '../fit.ts';
 import { watchPinch } from '../pinch.ts';
-import { readColumns, readFit, readLyricSize, readNotation, saveColumns, saveFit, saveLyricSize, saveNotation } from '../prefs.ts';
+import { readColumns, readDiagrams, readFit, readLyricSize, readNotation, saveColumns, saveFit, saveLyricSize, saveNotation } from '../prefs.ts';
 
 /** The size is moved 1px at a time (the pinch and A− / A+), so the lyrics can be made to fill the room left; never under 10px */
 const SIZE_MIN = -12;
@@ -94,19 +94,21 @@ export function createReader(song: Song, options: ReaderOptions): Reader {
         }
         chordSheet.show(transpose(chord.dataset['chord'] ?? '', t, 'english'), notation, chord);
     };
-    for (const chord of chords) {
+    // "Mostrar diagramas" off (Ajustes → Instrumentos): a chord is only text, nothing to touch
+    const diagrams = readDiagrams();
+    for (const chord of diagrams ? chords : []) {
         chord.setAttribute('role', 'button');
         chord.tabIndex = 0;
     }
     sheet.addEventListener('click', (event) => {
         const chord = (event.target as HTMLElement).closest<HTMLElement>('.ch[data-chord]');
-        if (chord !== null) {
+        if (diagrams && chord !== null) {
             showChord(chord);
         }
     });
     sheet.addEventListener('keydown', (event) => {
         const chord = (event.target as HTMLElement).closest<HTMLElement>('.ch[data-chord]');
-        if (chord !== null && (event.key === 'Enter' || event.key === ' ')) {
+        if (diagrams && chord !== null && (event.key === 'Enter' || event.key === ' ')) {
             event.preventDefault();
             showChord(chord);
         }

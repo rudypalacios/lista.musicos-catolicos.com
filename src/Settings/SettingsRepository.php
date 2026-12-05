@@ -87,6 +87,7 @@ final class SettingsRepository
                 }
                 break;
             case 'keepAwake':
+            case 'chordDiagrams':
                 if (is_bool($value)) {
                     return $value;
                 }

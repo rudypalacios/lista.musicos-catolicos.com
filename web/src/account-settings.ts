@@ -5,7 +5,7 @@
  */
 import { isInstrument } from './chords/instruments.ts';
 
-export const ACCOUNT_SETTINGS = ['notation', 'colors', 'keepAwake', 'instruments'] as const;
+export const ACCOUNT_SETTINGS = ['notation', 'colors', 'keepAwake', 'instruments', 'chordDiagrams'] as const;
 export type AccountSetting = (typeof ACCOUNT_SETTINGS)[number];
 
 /** A value and when it was chosen (epoch ms) */
@@ -24,6 +24,7 @@ export function validValue(key: AccountSetting, value: unknown): boolean {
         case 'colors':
             return typeof value === 'string' && /^[a-z0-9-]{1,40}$/.test(value);
         case 'keepAwake':
+        case 'chordDiagrams':
             return typeof value === 'boolean';
         case 'instruments':
             return Array.isArray(value) && value.length > 0 && value.length === new Set(value).size && value.every(isInstrument);
