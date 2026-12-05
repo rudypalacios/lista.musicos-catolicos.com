@@ -81,7 +81,8 @@ export function sharesView(navigate: Navigate, account: Account): View {
 
         return h('li', { class: 'lrow' },
             row.available
-                ? h('a', { class: 'lrow__link', href: paths.shared(link.code), 'data-link': true }, ...lines)
+                // No `data-link`: the page of a shared link is drawn by the page load (`main.ts`), not by the app's router, so it is a real navigation
+                ? h('a', { class: 'lrow__link', href: paths.shared(link.code) }, ...lines)
                 : h('div', { class: 'lrow__link' }, ...lines),
             more);
     };
