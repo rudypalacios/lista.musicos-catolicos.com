@@ -321,7 +321,7 @@ final class AccountDeletionApiTest extends TestCase
         $this->assertSame(200, $this->call('GET', '/api/health')->getStatusCode());
 
         $this->assertFalse($this->userExists('ana@example.com'));
-        foreach (['sessions', 'email_tokens', 'identities', 'shares', 'song_shares', 'songs', 'setlists', 'templates', 'sync_state'] as $table) {
+        foreach (['sessions', 'email_tokens', 'identities', 'shares', 'song_shares', 'songs', 'setlists', 'templates', 'sync_state', 'user_settings'] as $table) {
             $this->assertSame(0, (int) Query::scalar($this->pdo, 'SELECT COUNT(*) FROM ' . $table . ' WHERE user_id NOT IN (SELECT id FROM users)'), $table . ' has nothing of a deleted account');
         }
         $this->assertSame(404, $this->call('GET', '/api/shared/' . $anaCode)->getStatusCode());
