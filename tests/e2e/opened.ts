@@ -80,7 +80,12 @@ try {
     assert.ok(!((await beto.locator('.shares').textContent()) ?? '').includes('owner@example.com'), 'who shared is not named');
     pass('Conmigo: a signed-in person opening a link keeps it, a list and a song, the latest first, with nothing about who shared it');
 
-    // ----- touching a row opens what it shows; "⋯" imports it -----
+    // ----- touching a row opens what it shows (the page of the link, not "Esta página no existe"); "⋯" imports it -----
+    await beto.locator('.lrow__link', { hasText: TITLE }).click();
+    await beto.getByRole('heading', { name: TITLE }).waitFor();
+    await beto.getByRole('link', { name: 'Cantar' }).waitFor();
+    await beto.getByRole('navigation', { name: 'Menú' }).getByRole('link', { name: 'Compartidos' }).click();
+    await beto.getByRole('tab', { name: 'Conmigo' }).waitFor();
     await beto.getByRole('button', { name: `Más opciones: ${TITLE}` }).click();
     await beto.getByRole('button', { name: /Importar a mis listados/ }).click();
     await beto.getByRole('heading', { name: 'Importar a mis listados' }).waitFor();
