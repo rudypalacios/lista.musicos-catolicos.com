@@ -2736,9 +2736,11 @@ body {
     white-space: nowrap;
 }
 
-.settings__sample {
+.settings .settings__sample {
     margin: 1rem 0;
     padding: 0.75rem 1rem;
+    /* The verse number hangs to the left of the first line: its room (sheet.css) comes on top of the box's own padding, or it sticks out of the box */
+    padding-left: calc(1rem + var(--verse-gutter, 0px));
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 0.75rem;
@@ -2867,9 +2869,14 @@ body {
     margin-top: 1.4rem;
 }
 
+/* Inside a block everything starts on the same edge: the example, the names, the switches, the cards */
+.sgroup .srow:not(.srow--master) {
+    padding-inline: 0;
+}
+
 .sgroup__head {
     margin: 0 0 0.3rem;
-    padding: 0 0.2rem 0.35rem;
+    padding: 0 0 0.35rem;
     color: var(--muted);
     border-bottom: 1px solid var(--border);
     font-size: 0.78rem;
@@ -2885,7 +2892,7 @@ body {
 
 .sgroup__sub {
     margin: 1.1rem 0 0.2rem;
-    padding: 0 0.2rem;
+    padding: 0;
     color: var(--muted);
     font-size: 0.78rem;
     letter-spacing: 0.06em;
@@ -2949,16 +2956,14 @@ body {
     cursor: default;
 }
 
-/* A few short options in one row, as the access screen's tabs */
+/* A few short options in one row, as the access screen's tabs: the name at the left, the options at the right */
 .srow--seg {
-    flex-wrap: wrap;
     justify-content: space-between;
-    margin: 0;
 }
 
-.srow--seg legend {
-    float: left;
-    padding: 0;
+.srow--seg .srow__label {
+    flex: 1;
+    min-width: 0;
 }
 
 .segctl {
@@ -3004,10 +3009,16 @@ body {
     outline-offset: -2px;
 }
 
+/* One pair per row on a phone: the sample needs the width to read; side by side once there is room */
 .pairs {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
     gap: 0.5rem;
+}
+
+@media (min-width: 600px) {
+    .pairs {
+        grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    }
 }
 
 .pairs .pair {
@@ -3018,9 +3029,9 @@ body {
     .page.settings {
         display: grid;
         grid-template-columns: 21rem minmax(0, 1fr);
-        gap: 0 2rem;
+        column-gap: 4rem;
         align-items: start;
-        max-width: 64rem;
+        max-width: 68rem;
     }
 
     .settings--index .settings__detail,
