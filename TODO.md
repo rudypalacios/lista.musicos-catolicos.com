@@ -97,7 +97,8 @@ the owner one complete list of what to try on the iPad. Until then only the Andr
       songs with title and author only. It writes to the device like any song, so it works signed in, offline (from the visitor's reading copy) and with no account (a guest, who is asked about it
       when they sign up). Songs come in as drafts, as in every import. **Open:** the entry point for a single shared song (its page is the singing reader, whose "⋯" sheet is locked); the route and the
       preview already handle `kind: 'song'`, and "Compartidos conmigo" (phase 3) will link to it. `/privacidad` says that a visitor can import a copy (updated 4 December 2026).
-- [ ] **Compartidos e Importar, phases 2 and 3** (plan: the Claude Doc "Lista: compartir por correo e importar"; mockup approved 2026-12-04): Compartidos becomes a 4th destination of the menu
+- [x] **Compartidos "Por mí"** (phase 2 of "Compartidos e Importar"; `GET /api/shares` → `{lists, songs}` of the active links, `views/shares.ts`; the 4th menu entry after Listados; `DESIGN-LOCK.md` "Menu" updated). It has no tabs yet: they come with "Conmigo".
+- [ ] **Compartidos e Importar, phase 3 (the plan below also described phase 2, now done)** (plan: the Claude Doc "Lista: compartir por correo e importar"; mockup approved 2026-12-04): Compartidos becomes a 4th destination of the menu
       (bottom bar and rail, after Listados; `DESIGN-LOCK.md` "Menu" changes in that PR) with "Conmigo | Por mí". Phase 2: "Por mí" (`GET /api/shares`: the person's active links, copy and stop).
       Phase 3: "Conmigo" (`opened_shares (user_id, code, …)`, no emails, hidden who shared; a stopped link stays as "Ya no está disponible" until removed; `/privacidad` gets a sentence).
 

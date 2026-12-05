@@ -17,6 +17,8 @@ export type Route =
     | { name: 'view'; id: string }
     | { name: 'edit'; id: string; back?: string }
     | { name: 'lists' }
+    /** What the person shares and what was shared with them (`/compartidos`): the fourth entry of the menu */
+    | { name: 'shares' }
     | { name: 'setlist'; id: string }
     | { name: 'templates' }
     | { name: 'template'; id: string }
@@ -74,6 +76,9 @@ export function matchRoute(path: string, search = ''): Route {
             : { name: 'edit', id: edit[1] };
     }
 
+    if (clean === '/compartidos') {
+        return { name: 'shares' };
+    }
     if (clean === '/listados') {
         return { name: 'lists' };
     }
@@ -178,6 +183,7 @@ export const paths = {
     /** `back` is where to return to afterwards: a song being sung (`paths.perform`) or its list (`paths.setlist`) */
     edit: (id: string, back?: string): string => (back === undefined ? `/cantos/${id}/editar` : `/cantos/${id}/editar?volver=${encodeURIComponent(back)}`),
     lists: (): string => '/listados',
+    shares: (): string => '/compartidos',
     setlist: (id: string): string => `/listados/${id}`,
     /** The templates: the sections a new list starts with */
     templates: (): string => '/plantillas',
@@ -202,8 +208,10 @@ export const paths = {
 };
 
 /** The entry of the menu a route belongs to (the screens that hang from one share its entry) */
-export function sectionOf(route: Route): 'songs' | 'lists' | 'settings' {
+export function sectionOf(route: Route): 'songs' | 'lists' | 'shares' | 'settings' {
     switch (route.name) {
+        case 'shares':
+            return 'shares';
         case 'lists':
         case 'templates':
         case 'template':
@@ -230,6 +238,8 @@ export function titleOf(route: Route): string {
             return 'Cantos';
         case 'lists':
             return 'Listados';
+        case 'shares':
+            return 'Compartidos';
         case 'settings':
             return 'Ajustes';
         default:

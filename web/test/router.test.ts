@@ -45,6 +45,7 @@ describe('matchRoute', () => {
 
     it('knows the setlist screens', () => {
         assert.deepEqual(matchRoute('/listados'), { name: 'lists' });
+        assert.deepEqual(matchRoute('/compartidos'), { name: 'shares' });
         assert.deepEqual(matchRoute('/listados/'), { name: 'lists' });
         assert.deepEqual(matchRoute(`/listados/${ID}`), { name: 'setlist', id: ID });
         assert.deepEqual(matchRoute(`/listados/${ID}/agregar/senor-ten-piedad`), { name: 'add', id: ID, part: 'senor-ten-piedad' });
@@ -126,6 +127,7 @@ describe('matchRoute', () => {
         for (const path of ['/listados', `/listados/${ID}`, `/listados/${ID}/agregar/entrada`, `/listados/${ID}/cantar/1`]) {
             assert.equal(sectionOf(matchRoute(path)), 'lists', path);
         }
+        assert.equal(sectionOf(matchRoute('/compartidos')), 'shares');
     });
 });
 
@@ -141,7 +143,7 @@ describe('parentOf', () => {
     });
 
     it('has none for the screens of a section, Ajustes, singing or an unknown address', () => {
-        for (const path of ['/', '/listados', '/ajustes', `/listados/${ID}/cantar/1`, '/nada']) {
+        for (const path of ['/', '/listados', '/compartidos', '/ajustes', `/listados/${ID}/cantar/1`, '/nada']) {
             assert.equal(parentOf(matchRoute(path)), null, path);
         }
     });
@@ -151,6 +153,7 @@ describe('titleOf', () => {
     it('names the screens of the menu', () => {
         assert.equal(titleOf(matchRoute('/')), 'Cantos');
         assert.equal(titleOf(matchRoute('/listados')), 'Listados');
+        assert.equal(titleOf(matchRoute('/compartidos')), 'Compartidos');
         assert.equal(titleOf(matchRoute('/ajustes')), 'Ajustes');
         assert.equal(titleOf(matchRoute('/nada')), 'Lista');
     });

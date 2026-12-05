@@ -35,6 +35,35 @@ final class SongShareRepository
     }
 
     /**
+     * Every song the user shares now, newest link first (a deleted song and a stopped link are not there).
+     *
+     * @return list<array{id: string, title: string, author: string, code: string, createdAt: int}>
+     */
+    public function activeOf(string $userId): array
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT s.code, s.created_at, g.id, g.title, g.author FROM song_shares s '
+            . 'JOIN songs g ON g.id = s.song_id AND g.user_id = s.user_id '
+            . 'WHERE s.user_id = ? AND s.revoked_at IS NULL AND g.deleted_at IS NULL '
+            . 'ORDER BY s.created_at DESC, s.code'
+        );
+        $statement->execute([$userId]);
+
+        $rows = [];
+        foreach ($statement->fetchAll() as $row) {
+            $rows[] = [
+                'id' => (string) $row['id'],
+                'title' => (string) $row['title'],
+                'author' => (string) $row['author'],
+                'code' => (string) $row['code'],
+                'createdAt' => (int) $row['created_at'],
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
      * Shares the song, making its link the first time (asking again gives the same link). Null when the song is not the
      * user's, is not on the server yet, or was deleted.
      */

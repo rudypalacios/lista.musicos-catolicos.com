@@ -333,11 +333,23 @@ try {
     assert.equal(await visitor.locator('.song-sheet').count(), 0, 'the lyrics are not there even when the address of a song is asked');
     pass('switching the lyrics off changes what the same link shows, even for the address of a song');
 
+    // ----- "Compartidos → Por mí" lists the link, and its "⋯" is the same sheet -----
+    await owner.keyboard.press('Escape');
+    await openSection(owner, 'Compartidos');
+    await owner.getByRole('heading', { name: 'Compartidos' }).waitFor();
+    await owner.getByText('Listado · solo el orden').waitFor();
+    assert.equal(await owner.locator('.lrow__title', { hasText: TITLE }).count(), 1, 'the shared list is a row');
+    await owner.getByRole('button', { name: `Más opciones: ${TITLE}` }).click();
+    await owner.getByText('Compartido · solo el orden').waitFor();
+    pass('Compartidos: the link the person has on is a row that says what it carries, and its "⋯" opens the share sheet');
+
     // ----- the owner stops sharing -----
     await owner.getByRole('button', { name: 'Dejar de compartir' }).click();
     await owner.getByRole('alertdialog').waitFor();
     await owner.locator('.confirm__buttons .button--danger-solid').click();
     await owner.getByText('Ya no se comparte').waitFor();
+    await owner.getByText('Todavía no compartes nada').waitFor();
+    pass('Compartidos: stopping the link takes its row away');
     await visitor.goto(url);
     await visitor.getByText('Este enlace ya no existe').waitFor();
     const stopped = await visitor.locator('.pub-gone').textContent();

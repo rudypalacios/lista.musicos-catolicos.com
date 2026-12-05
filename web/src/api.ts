@@ -1,6 +1,6 @@
 /** Thin client for the JSON API (src/Http). Every failure is an ApiError the UI can tell apart. */
 import type { ErrorKinds } from './data/sync.ts';
-import type { ShareState } from './share.ts';
+import type { ShareState, SharesIndex } from './share.ts';
 import type { SharedList } from './shared-model.ts';
 import type { Collection, Pulled, Pushed, Records, Remote, Setlist, Song, Stamped, Template } from './data/types.ts';
 
@@ -172,6 +172,9 @@ export const api = {
     push: <C extends Collection>(collection: C, records: readonly Records[C][]): Promise<Pushed> =>
         request<Pushed>('POST', '/api/sync', { [collection]: records.map(toWire) }),
 };
+
+/** Every link the person has on, lists and songs ("Compartidos → Por mí") */
+export const readShares = (): Promise<SharesIndex> => request<SharesIndex>('GET', '/api/shares');
 
 /** Giving a list out by a link (the person's side: it needs a session) */
 export const share = {
