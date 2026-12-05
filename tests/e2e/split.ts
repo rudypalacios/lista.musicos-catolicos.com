@@ -182,9 +182,9 @@ try {
     assert.equal(await visitor.locator('.pub-bar__line b').innerText(), 'Tres');
     assert.ok(visitor.url().endsWith(`/c/${code}/3`), 'the address names the selected song');
     // The key tool answers to the selected square only
-    await visitor.getByRole('button', { name: 'Herramientas' }).click();
     const visitorBefore = await visitor.locator('.perform__pane .song-sheet .ch').allTextContents();
-    await visitor.getByRole('button', { name: 'Subir medio tono' }).click();
+    // This window is wide (900px up): the "− key +" is in the bar, as in singing a list, and it answers to the selected square
+    await visitor.locator('.pub-bar').getByRole('button', { name: 'Subir medio tono' }).click();
     const visitorAfter = await visitor.locator('.perform__pane .song-sheet .ch').allTextContents();
     assert.equal(visitorAfter[0], visitorBefore[0]);
     assert.notEqual(visitorAfter[1], visitorBefore[1]);

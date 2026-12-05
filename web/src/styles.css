@@ -4577,35 +4577,6 @@ button.srow__tool:disabled {
     text-transform: none;
 }
 
-.pub-key {
-    flex-direction: column;
-    min-width: 3.5rem;
-    padding: 0 0.25rem;
-    border-color: transparent;
-    line-height: 1.05;
-}
-
-.pub-key small {
-    color: var(--faint);
-    font-size: 0.65rem;
-    font-weight: 400;
-}
-
-.pub-key b {
-    color: var(--accent);
-    font-size: 1rem;
-}
-
-.pub-key.is-changed {
-    background: var(--changed-soft);
-    border-color: var(--changed);
-}
-
-.pub-key.is-changed b,
-.pub-key.is-changed small {
-    color: var(--changed);
-}
-
 .pub-print {
     position: relative;
 }
@@ -4657,16 +4628,12 @@ button.srow__tool:disabled {
 }
 
 .pub-song .stage {
-    padding: 3.25rem 1rem 1.75rem;
+    padding-bottom: 1.75rem;
 }
 
 /* A divided page (two squares): they start under the bar, which stays open, and each has its band */
-.pub-song .perform__panes.is-split {
-    padding-top: 2.75rem;
-}
-
 .pub-song .perform__panes.is-split .stage {
-    padding: 0.5rem 1rem 1.75rem;
+    padding-bottom: 1.75rem;
 }
 
 /* A sheet opened over the song (the songs of the list) covers the small tab of the foot too */
@@ -4681,7 +4648,7 @@ button.srow__tool:disabled {
     right: 0;
     left: 0;
     z-index: 4;
-    height: 2.75rem;
+    height: var(--perform-bar);
     overflow: hidden;
     background: var(--bg);
     border-bottom: 1px solid var(--line);
@@ -4750,9 +4717,9 @@ button.srow__tool:disabled {
     display: flex;
     flex: none;
     align-items: center;
-    gap: 0.1rem;
-    min-height: 2.75rem;
-    padding: 0 0.25rem;
+    gap: 0.25rem;
+    min-height: var(--perform-bar);
+    padding: 0 0.4rem;
     border-bottom: 1px solid var(--line);
 }
 
@@ -4761,7 +4728,7 @@ button.srow__tool:disabled {
     flex: none;
     align-items: center;
     justify-content: center;
-    width: 2.5rem;
+    min-width: 2.75rem;
     height: 2.75rem;
     padding: 0;
     color: var(--text);
@@ -4771,10 +4738,6 @@ button.srow__tool:disabled {
 
 .pub-bar__button:disabled {
     color: var(--disabled);
-}
-
-.pub .pub-bar__tools[aria-expanded='true'] {
-    color: var(--accent);
 }
 
 .pub-bar__text {
@@ -4814,45 +4777,6 @@ button.srow__tool:disabled {
     white-space: nowrap;
 }
 
-/* The tools fold down from under the bar, over the lyrics, and take no room while folded */
-.pub-tools {
-    position: absolute;
-    top: 2.75rem;
-    right: 0;
-    left: 0;
-    z-index: 20;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.25rem 0.4rem;
-    padding: 0.3rem 0.4rem 0.4rem;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    box-shadow: 0 0.6rem 1.5rem rgba(0, 0, 0, 0.45);
-}
-
-.pub-tools__group {
-    display: flex;
-    align-items: center;
-    gap: 0.15rem;
-}
-
-.pub-tools .toolbar {
-    gap: 0.25rem;
-}
-
-.pub-tools .toolbar .group {
-    padding: 0;
-    border: 0;
-}
-
-.pub-tools .toolbar button {
-    min-width: 2.6rem;
-    min-height: 2.75rem;
-    padding: 0 0.4rem;
-}
-
 /* The bar already says which song this is: the lyrics start at the top of the screen */
 .pub-song .song-head h2,
 .pub-song .song-head .by {
@@ -4880,7 +4804,6 @@ button.srow__tool:disabled {
     display: none;
 }
 
-.pub-tools__tab,
 .pub-fold__tab,
 .pub-fold__close {
     display: flex;
@@ -4892,25 +4815,11 @@ button.srow__tool:disabled {
     border: 0;
 }
 
-.pub-tools__tab {
-    position: absolute;
-    bottom: -1.5rem;
-    left: 50%;
-    width: 4.5rem;
-    height: 1.5rem;
-    transform: translateX(-50%);
-}
-
 /* The tabs are small to look at and still easy to touch: their box reaches past the drawn tab */
-.pub-tools__tab::after,
 .pub-fold__tab::after,
 .pub-fold__close::after {
     position: absolute;
     content: '';
-}
-
-.pub-tools__tab::after {
-    inset: 0 -0.75rem -0.9rem;
 }
 
 .pub-fold__tab::after {
@@ -4933,11 +4842,6 @@ button.srow__tool:disabled {
     color: var(--muted);
     background: var(--surface);
     border: 1px solid var(--border);
-}
-
-.pub-tools__tab .pub-fold__grip {
-    border-top: 0;
-    border-radius: 0 0 0.75rem 0.75rem;
 }
 
 /* The foot of the site, folded: a small tab at the bottom edge, and a panel that opens over the page */
@@ -5395,10 +5299,6 @@ a.button.google-button {
     color: var(--danger);
 }
 
-.pub-tools__listen[hidden] {
-    display: none;
-}
-
 /* The editor of a song that another device changed while it was being edited: what happened and how to take what arrived */
 .notice-line--arrived {
     display: flex;
@@ -5528,4 +5428,40 @@ a.button.google-button {
 /* ".pub a" paints links in the accent: the filled button keeps its own text colour */
 .pub a.button--primary {
     color: var(--on-accent);
+}
+
+/* ----- the tools of a shared song: the app's sheet; the key is the app's "− key +" ----- */
+.tone-control__step button.tone-control__key {
+    min-width: 3.6rem;
+    color: var(--accent);
+    font-size: 1.15rem;
+}
+
+.tone-control__step.is-changed button.tone-control__key {
+    color: var(--warn);
+}
+
+/* In the bar the visitor's key sits before the position button, like the app's */
+.perform__tone .tone-control__step {
+    min-height: 2.75rem;
+}
+
+.pub-tools__lyrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.pub-tools__lyrics .toolbar {
+    gap: 0.25rem;
+}
+
+/* "Acordes" is a row of the sheet's list */
+.sheet-list .pub-tools__switch {
+    width: 100%;
+}
+
+/* In the tools sheet the key control is only as wide as it needs, as in the app's own sheet */
+.sheet__body > .tone-control__step {
+    display: inline-flex;
 }

@@ -14,7 +14,7 @@ import { dragOffset, isSwipe, swipeAxis, type Axis } from '../swipe.ts';
 import type { Song } from '../data/types.ts';
 import { pageIndexOf, pagesOf, positionText, squaresLayout } from '../data/pages.ts';
 import { createReader, type Reader } from './reader.ts';
-import { createSheet, dismissSheetOnBack, sheetHead, sheetList } from './sheet.ts';
+import { createSheet, dismissSheetOnBack, sheetAction, sheetHead, sheetList, spaced } from './sheet.ts';
 import { MENU_ENTRIES } from './header.ts';
 import { createListenSheet, listenableOf, listenAction, listenButton } from './listen.ts';
 
@@ -290,12 +290,17 @@ export function startShared(root: HTMLElement, code: string): void {
         let chordsShown = readChords();
         const chordsSwitch = h('button', { type: 'button', class: 'pub-tools__switch', role: 'switch', 'aria-checked': String(chordsShown) },
             h('span', {}, 'Acordes'), h('span', { class: chordsShown ? 'switch is-on' : 'switch', 'aria-hidden': 'true' }));
-        const keyText = h('b', {});
         const stripKey = h('span', { class: 'pub-strip__key' });
         const barKey = h('span', { class: 'perform__song-key' });
-        const keyButton = h('button', { type: 'button', class: 'pub-tool pub-key' }, h('small', {}, 'Tono'), keyText);
-        const down = h('button', { type: 'button', class: 'pub-tool', 'aria-label': 'Bajar medio tono' }, '−');
-        const up = h('button', { type: 'button', class: 'pub-tool', 'aria-label': 'Subir medio tono' }, '+');
+        // "− key +" as the app draws it. Two of them: one in the bar (from 900px) and one in the tools sheet (always); both do the same
+        const steps = [0, 1].map(() => {
+            const down = h('button', { type: 'button', 'aria-label': 'Bajar medio tono' }, icon('minus', 20));
+            const key = h('button', { type: 'button', class: 'tone-control__key' });
+            const up = h('button', { type: 'button', 'aria-label': 'Subir medio tono' }, icon('plus', 20));
+
+            return { element: h('div', { class: 'tone-control__step' }, down, key, up), down, key, up };
+        });
+        const [barStep, sheetStep] = steps as [typeof steps[number], typeof steps[number]];
         // A link to one song has no list to go back to and no neighbours: just the song, its author and the tools
         const single = data.kind === 'song';
         const barPart = h('small', {});
@@ -304,14 +309,9 @@ export function startShared(root: HTMLElement, code: string): void {
         const countText = h('span', {});
         const stripCount = h('span', { class: 'pub-strip__count' });
 
-        // "Escuchar el original": in the tools, for the selected song when it has a link (YouTube's player in a sheet, another site apart)
+        // "Escuchar el original": the ♪ in the bar from 600px (the player is a window the visitor drags), and under 600px a row of the tools sheet
         const listenSheet = createListenSheet();
-        const listenTool = h('button', { type: 'button', class: 'pub-tools__switch pub-tools__listen' }, h('span', {}, 'Escuchar el original'), icon('music', 20));
-        listenTool.addEventListener('click', () => {
-            const { song } = selected();
-            setTools(false);
-            listenSheet.open(song);
-        });
+        const listenSlot = h('div', { class: 'perform__listen-slot' });
 
         /** One song on the screen: its square, its reader and the key the list has it in */
         interface Square { row: Row; song: Song; listKey: number; reader: Reader; element: HTMLElement }
@@ -325,20 +325,21 @@ export function startShared(root: HTMLElement, code: string): void {
             const { reader, listKey, row: current } = selected();
             const name = reader.keyName(reader.shift());
             const changed = !same(reader.shift(), listKey);
-            keyText.textContent = name ?? '';
-            listenTool.hidden = listenableOf(selected().song) === null;
+            const heard = listenableOf(selected().song);
+            listenSlot.replaceChildren(...(heard === null ? [] : [listenButton(heard, '', () => listenSheet.open(selected().song), 'perform__more perform__listen')]));
             stripKey.textContent = chordsShown ? name ?? '' : '';
             stripKey.classList.toggle('is-changed', changed);
             barKey.textContent = chordsShown ? name ?? '' : '';
             barKey.hidden = barKey.textContent === '';
             barKey.classList.toggle('is-today', changed);
-            // A song with no chords has no key to move
-            for (const control of [keyButton, down, up]) {
-                control.hidden = name === null || !chordsShown;
+            // A song with no chords has no key to move. Moved off the list's key: amber and a way back (touching the key), so it is
+            // clear the chords are not the list's
+            for (const step of steps) {
+                step.element.hidden = name === null || !chordsShown;
+                step.element.classList.toggle('is-changed', changed);
+                step.key.textContent = name ?? '';
+                step.key.setAttribute('aria-label', changed ? `Tono ${name ?? ''}. Volver al tono del listado` : `Tono ${name ?? ''}`);
             }
-            // Moved off the list's key: yellow and a way back, so it is clear the chords are not the list's
-            keyButton.classList.toggle('is-changed', changed);
-            keyButton.setAttribute('aria-label', changed ? `Tono ${name ?? ''}. Volver al tono del listado` : `Tono ${name ?? ''}`);
             barPart.textContent = single ? (current.song.author === '' ? 'Canto compartido' : current.song.author) : current.part.name;
             barPart.className = single ? '' : 'is-part';
             barTitle.textContent = current.song.title;
@@ -378,9 +379,11 @@ export function startShared(root: HTMLElement, code: string): void {
                 }
             }
         });
-        down.addEventListener('click', () => selected().reader.setShift(selected().reader.shift() - 1));
-        up.addEventListener('click', () => selected().reader.setShift(selected().reader.shift() + 1));
-        keyButton.addEventListener('click', () => selected().reader.setShift(selected().listKey));
+        for (const step of steps) {
+            step.down.addEventListener('click', () => selected().reader.setShift(selected().reader.shift() - 1));
+            step.up.addEventListener('click', () => selected().reader.setShift(selected().reader.shift() + 1));
+            step.key.addEventListener('click', () => selected().reader.setShift(selected().listKey));
+        }
         bindTools();
         paint();
 
@@ -420,24 +423,36 @@ export function startShared(root: HTMLElement, code: string): void {
                 go(to.n);
             }
         };
-        const toolsButton = h('button', { type: 'button', class: 'perform__more pub-bar__tools', 'aria-label': 'Herramientas', 'aria-expanded': 'false', 'aria-controls': 'pub-tools' }, icon('more', 22));
-        const fold = h('button', { type: 'button', class: 'pub-tools__tab', 'aria-label': 'Plegar las herramientas' }, h('span', { class: 'pub-fold__grip' }, icon('chevron-up', 16)));
-        const tools = h('div', { class: 'pub-tools', id: 'pub-tools', hidden: true, role: 'toolbar', 'aria-label': 'Herramientas de la letra' },
-            h('div', { class: 'pub-tools__group' }, down, keyButton, up),
-            h('div', { class: 'pub-tools__group' }, sizeSlot, displaySlot, printMenu(print)),
-            listenTool, chordsSwitch, fold);
-        const setTools = (shown: boolean): void => {
-            tools.hidden = !shown;
-            toolsButton.setAttribute('aria-expanded', String(shown));
-        };
-        toolsButton.addEventListener('click', () => setTools(tools.hidden));
-        fold.addEventListener('click', () => setTools(false));
+        const toolsButton = h('button', { type: 'button', class: 'perform__more pub-bar__tools', 'aria-label': 'Herramientas', 'aria-haspopup': 'dialog' }, icon('more', 22));
+        // The tools are a sheet like every other of the app: from the bottom with its handle on a phone, a floating menu from 900px
+        const toolsSheet = createSheet('Herramientas', () => {
+            const heard = listenableOf(selected().song);
+            const song = selected().song;
+            toolsSheet.body.replaceChildren(
+                h('h3', {}, 'Tono'), sheetStep.element,
+                h('h3', {}, 'Letra'), h('div', { class: 'pub-tools__lyrics' }, sizeSlot, displaySlot),
+                spaced(sheetList(
+                    ...(heard === null ? [] : [listenAction(heard, () => toolsSheet.close(() => listenSheet.open(song)))]),
+                    sheetAction('printer', 'Imprimir con acordes', () => {
+                        print('chords');
+                        toolsSheet.close();
+                    }),
+                    sheetAction('printer', 'Imprimir solo la letra', () => {
+                        print('lyrics');
+                        toolsSheet.close();
+                    }),
+                    chordsSwitch,
+                )),
+            );
+        }, { anchored: true });
+        toolsButton.addEventListener('click', () => toolsSheet.open(toolsButton));
         // The same bar as when singing a list: the way back, the section and "Song • Key", the position that opens the songs, and "⋯" for the tools
         const jumpButton = h('button', { type: 'button', class: 'perform__jump', 'aria-label': `Ir a otro canto. ${divided ? 'Cantos' : 'Canto'} ${row.n} de ${rows.length}` },
             countText, icon('chevron-down', 16));
         const bar = h('div', { class: 'pub-bar' },
             ...(single ? [] : [h('a', { class: 'pub-bar__button', href: paths.shared(code), 'data-link': true, 'aria-label': `Volver al listado: ${data.title}` }, icon('arrow-left', 22))]),
             h('span', { class: 'pub-bar__text' }, barPart, h('span', { class: 'pub-bar__line' }, barTitle, barKey)),
+            h('div', { class: 'perform__tone' }, barStep.element), listenSlot,
             ...(single ? [] : [jumpButton]), toolsButton);
 
         // --- the squares: one stage alone, or two with a band each (side by side on a wide screen, one over the other otherwise) ---
@@ -562,8 +577,8 @@ export function startShared(root: HTMLElement, code: string): void {
             chrome.classList.toggle('is-folded', folded);
             bar.inert = folded;
             strip.inert = !folded;
-            if (folded) {
-                setTools(false);
+            if (folded && toolsSheet.isOpen()) {
+                toolsSheet.close();
             }
         };
         const lone = (squares[0] as Square).reader.stage;
@@ -582,7 +597,7 @@ export function startShared(root: HTMLElement, code: string): void {
         }
         paint();
 
-        show(h('div', { class: `pub-song${divided ? ' is-divided' : ''}` }, panesEl, chrome, tools, jumpSheet.element, listenSheet.element));
+        show(h('div', { class: `perform pub-song${divided ? ' is-divided' : ''}` }, panesEl, chrome, toolsSheet.element, jumpSheet.element, listenSheet.element));
         // After `show`, which clears what belonged to the screen before
         // The arrow keys leave the song alone while the list of songs is open
         navigate = {
@@ -595,6 +610,7 @@ export function startShared(root: HTMLElement, code: string): void {
                 square.reader.dispose();
             }
             jumpSheet.release();
+            toolsSheet.release();
             listenSheet.release();
         };
     };
