@@ -99,9 +99,10 @@ the owner one complete list of what to try on the iPad. Until then only the Andr
       when they sign up). Songs come in as drafts, as in every import. **Open:** the entry point for a single shared song (its page is the singing reader, whose "⋯" sheet is locked); the route and the
       preview already handle `kind: 'song'`, and "Compartidos conmigo" (phase 3) will link to it. `/privacidad` says that a visitor can import a copy (updated 4 December 2026).
 - [x] **Compartidos "Por mí"** (phase 2 of "Compartidos e Importar"; `GET /api/shares` → `{lists, songs}` of the active links, `views/shares.ts`; the 4th menu entry after Listados; `DESIGN-LOCK.md` "Menu" updated). It has no tabs yet: they come with "Conmigo".
-- [ ] **Compartidos e Importar, phase 3 (the plan below also described phase 2, now done)** (plan: the Claude Doc "Lista: compartir por correo e importar"; mockup approved 2026-12-04): Compartidos becomes a 4th destination of the menu
-      (bottom bar and rail, after Listados; `DESIGN-LOCK.md` "Menu" changes in that PR) with "Conmigo | Por mí". Phase 2: "Por mí" (`GET /api/shares`: the person's active links, copy and stop).
-      Phase 3: "Conmigo" (`opened_shares (user_id, code, …)`, migration 0027 or later: 0024 is skipped and 0025-0026 are taken, no emails, hidden who shared; a stopped link stays as "Ya no está disponible" until removed; `/privacidad` gets a sentence).
+- [x] **Compartidos "Conmigo"** (phase 3 and last of "Compartidos e Importar"; `opened_shares (user_id, code, opened_at)`, migrations 0027 and 0028, `GET/PUT/DELETE /api/opened`,
+      `Share/OpenedShares.php`: only codes are kept, up to 100 per person, and what each link is gets read from it every time; the shared page keeps the link when somebody signed in opens it;
+      nobody is named; a stopped link stays as "Ya no está disponible" until removed; the tabs Conmigo | Por mí; `/privacidad` says it, updated 5 December 2026). Not done on purpose: importing a
+      single shared song from its singing page (the locked "⋯" sheet): from "Conmigo" it is one touch.
 
 - [x] **Verse numbers instead of "Verso N" labels** (`sheet.css`, end of file; the owner chose version E of the mockup on 2026-11-21 and asked for it everywhere a
       processed song is shown: the song page, the editor preview, the import review, a shared list, singing). Each stanza is numbered (1., 2.…) as on paper and the label

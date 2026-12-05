@@ -10,7 +10,7 @@ import { h } from '../dom.ts';
  */
 
 /** The day this text was last revised */
-export const PRIVACY_UPDATED = '4 de diciembre de 2026';
+export const PRIVACY_UPDATED = '5 de diciembre de 2026';
 
 /** Where people write about their data */
 export const PRIVACY_EMAIL = 'contacto@musicos-catolicos.com';
@@ -49,6 +49,7 @@ export const PRIVACY_SECTIONS: readonly Section[] = [
                 'Tu correo y, si entras con Google, el identificador de tu cuenta de Google: nada más de tu perfil, y tu contraseña de Google nunca pasa por Listas.',
                 'Tu contraseña, si creas una: cifrada, no la podemos leer. Con Google no hay contraseña de Listas (si quieres una, «Olvidé mi contraseña»).',
                 'Tus cantos, listados y plantillas, para que los tengas en todos tus dispositivos. Nadie más los ve, salvo lo que compartas con un enlace.',
+                'Los enlaces de otras personas que abres con tu cuenta iniciada: solo su código y cuándo lo abriste, para mostrártelos en Compartidos → Conmigo. Quien los compartió no sabe que los abriste y tú los quitas cuando quieras.',
                 'Tus ajustes de lectura (cómo se nombran los acordes, los colores, los instrumentos de los diagramas y si la pantalla se queda encendida), para que valgan en todos tus dispositivos.',
                 'Una cookie, lista_session, para reconocerte. Es la única.',
                 'Te escribimos solo para confirmar tu correo o para que elijas una contraseña nueva.',
@@ -59,7 +60,7 @@ export const PRIVACY_SECTIONS: readonly Section[] = [
     {
         id: 'compartir',
         title: 'Compartir con un enlace',
-        blocks: [{ p: 'Quien tenga el enlace de un listado o un canto que compartes lo ve, sin cuenta y solo para leer: título, orden, tono y, si tú lo eliges, la letra y los acordes; nunca tu correo ni tus notas. Puedes dejar de compartir cuando quieras y el enlace deja de funcionar. Esa persona no recibe cookies ni analítica, y su dispositivo guarda una copia para leerlo sin conexión. Quien abre un enlace puede importarlo: se guarda una copia en su cuenta (o en su dispositivo, si no tiene cuenta) como cualquier canto o listado suyo, y desde ahí es suyo; lo que cambie no afecta al original y nosotros no registramos que lo importó. Las letras son de sus autores: compártelas solo si tienes permiso.' }],
+        blocks: [{ p: 'Quien tenga el enlace de un listado o un canto que compartes lo ve, sin cuenta y solo para leer: título, orden, tono y, si tú lo eliges, la letra y los acordes; nunca tu correo ni tus notas. Puedes dejar de compartir cuando quieras y el enlace deja de funcionar. Esa persona no recibe cookies ni analítica, y su dispositivo guarda una copia para leerlo sin conexión. Quien abre un enlace puede importarlo: se guarda una copia en su cuenta (o en su dispositivo, si no tiene cuenta) como cualquier canto o listado suyo, y desde ahí es suyo; lo que cambie no afecta al original e importarlo no deja ningún registro. Las letras son de sus autores: compártelas solo si tienes permiso.' }],
     },
     {
         id: 'servidor',

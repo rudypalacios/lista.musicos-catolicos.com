@@ -69,3 +69,21 @@ export function sharedByMe(index: SharesIndex): SharedByMe[] {
 
     return [...lists, ...songs].sort((a, b) => b.createdAt - a.createdAt);
 }
+
+/** What `GET /api/opened` says of a link the person opened: what it is now, or only its code once it leads nowhere */
+export type OpenedLink =
+    | { code: string; openedAt: number; available: false }
+    | { code: string; openedAt: number; available: true; kind: 'list'; title: string; withLyrics: boolean }
+    | { code: string; openedAt: number; available: true; kind: 'song'; title: string; author: string };
+
+/** The row of "Compartidos → Conmigo": title and second line; a stopped link says so, in place of its title */
+export function openedRow(link: OpenedLink): { title: string; detail: string; available: boolean } {
+    if (!link.available) {
+        return { title: 'Enlace que ya no funciona', detail: 'Ya no está disponible', available: false };
+    }
+    if (link.kind === 'song') {
+        return { title: link.title, detail: link.author === '' ? 'Canto' : `Canto · ${link.author}`, available: true };
+    }
+
+    return { title: link.title, detail: link.withLyrics ? 'Listado · con letra y acordes' : 'Listado · solo el orden', available: true };
+}

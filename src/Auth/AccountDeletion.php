@@ -27,7 +27,7 @@ final class AccountDeletion
 
     /** Everything a person owns, by the table that holds it (all keyed by `user_id`) */
     private const OWNED = [
-        'sessions', 'email_tokens', 'identities', 'shares', 'song_shares', 'songs', 'setlists', 'templates', 'sync_state', 'user_settings',
+        'sessions', 'email_tokens', 'identities', 'shares', 'song_shares', 'songs', 'setlists', 'templates', 'sync_state', 'user_settings', 'opened_shares',
     ];
 
     public function __construct(

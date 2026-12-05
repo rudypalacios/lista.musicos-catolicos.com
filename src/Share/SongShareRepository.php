@@ -158,6 +158,26 @@ final class SongShareRepository
         return $title === false ? null : (string) $title;
     }
 
+    /**
+     * What a live link is, for "Compartidos → Conmigo". Null when it shows nothing.
+     *
+     * @return array{kind: 'song', title: string, author: string}|null
+     */
+    public function summary(string $code): ?array
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT g.title, g.author FROM song_shares s JOIN songs g ON g.id = s.song_id AND g.user_id = s.user_id '
+            . 'JOIN users u ON u.id = s.user_id '
+            . 'WHERE s.code = ? AND s.revoked_at IS NULL AND g.deleted_at IS NULL AND u.delete_after IS NULL'
+        );
+        $statement->execute([$code]);
+        $row = $statement->fetch();
+
+        return is_array($row)
+            ? ['kind' => 'song', 'title' => (string) $row['title'], 'author' => (string) $row['author']]
+            : null;
+    }
+
     private function ownsLiveSong(string $userId, string $songId): bool
     {
         $statement = $this->pdo->prepare('SELECT 1 FROM songs WHERE id = ? AND user_id = ? AND deleted_at IS NULL');

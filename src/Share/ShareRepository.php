@@ -206,6 +206,26 @@ final class ShareRepository
         return $title === false ? null : (string) $title;
     }
 
+    /**
+     * What a live link is, for "Compartidos → Conmigo": its kind, title and whether the lyrics go. Null when it shows nothing.
+     *
+     * @return array{kind: 'list', title: string, withLyrics: bool}|null
+     */
+    public function summary(string $code): ?array
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT l.title, s.with_lyrics FROM shares s JOIN setlists l ON l.id = s.setlist_id AND l.user_id = s.user_id '
+            . 'JOIN users u ON u.id = s.user_id '
+            . 'WHERE s.code = ? AND s.revoked_at IS NULL AND l.deleted_at IS NULL AND u.delete_after IS NULL'
+        );
+        $statement->execute([$code]);
+        $row = $statement->fetch();
+
+        return is_array($row)
+            ? ['kind' => 'list', 'title' => (string) $row['title'], 'withLyrics' => (int) $row['with_lyrics'] === 1]
+            : null;
+    }
+
     private function ownsList(string $userId, string $setlistId): bool
     {
         $statement = $this->pdo->prepare('SELECT 1 FROM setlists WHERE id = ? AND user_id = ?');

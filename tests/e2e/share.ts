@@ -357,6 +357,7 @@ try {
     await owner.keyboard.press('Escape');
     await openSection(owner, 'Compartidos');
     await owner.getByRole('heading', { name: 'Compartidos' }).waitFor();
+    await owner.getByRole('tab', { name: 'Por mí' }).click();
     await owner.getByText('Listado · solo el orden').waitFor();
     assert.equal(await owner.locator('.lrow__title', { hasText: TITLE }).count(), 1, 'the shared list is a row');
     await owner.getByRole('button', { name: `Más opciones: ${TITLE}` }).click();
