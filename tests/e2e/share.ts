@@ -107,7 +107,7 @@ try {
     assert.equal(await visitor.locator('.pub-signin').getAttribute('href'), '/');
     const subLine = await visitor.locator('.pub-page .item').first().locator('.item__sub').textContent();
     assert.match(subLine ?? '', /Ana Pérez · .*Re/, 'the author and the key share a line, as in the app');
-    const heights = await visitor.locator('.pub-page .item').evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().height)));
+    const heights = await visitor.evaluate(() => Array.from(document.querySelectorAll('.pub-page .item')).map((item) => Math.round(item.getBoundingClientRect().height)));
     assert.ok(heights.every((height) => height >= 72), `rows are at least 4.5rem high: ${heights.join(', ')}`);
     assert.equal(await visitor.locator('.pub-page .button--primary').textContent(), 'Cantar', '"Cantar" is in the row of the count');
     pass('visitor: "Accede a tu cuenta" at the right of the bar, author and key on one line, every row at least 4.5rem, "Cantar" beside the count');
