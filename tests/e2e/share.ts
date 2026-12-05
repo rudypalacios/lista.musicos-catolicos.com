@@ -105,6 +105,15 @@ try {
     });
     assert.ok(barBoxes.brand < barBoxes.signIn, '"Accede a tu cuenta" is at the right of the bar');
     assert.equal(await visitor.locator('.pub-signin').getAttribute('href'), '/');
+    // On a wide window the column of the list sits in the middle, between the mark and the way in
+    await visitor.setViewportSize({ width: 1400, height: 800 });
+    const column = await visitor.evaluate(() => {
+        const box = document.querySelector('.pub-page')?.getBoundingClientRect() as DOMRect;
+
+        return { left: Math.round(box.left), right: Math.round(window.innerWidth - box.right) };
+    });
+    assert.ok(Math.abs(column.left - column.right) <= 2, `the list is centred: ${column.left} left, ${column.right} right`);
+    await visitor.setViewportSize({ width: 390, height: 844 });
     const subLine = await visitor.locator('.pub-page .item').first().locator('.item__sub').textContent();
     assert.match(subLine ?? '', /Ana Pérez · .*Re/, 'the author and the key share a line, as in the app');
     const heights = await visitor.evaluate(() => Array.from(document.querySelectorAll('.pub-page .item')).map((item) => Math.round(item.getBoundingClientRect().height)));

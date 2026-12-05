@@ -4487,6 +4487,7 @@ button.srow__tool:disabled {
 
 .pub-page {
     max-width: 45rem;
+    margin-inline: auto;
     padding: 0.75rem 0 3.5rem;
 }
 
