@@ -185,6 +185,12 @@ input[aria-invalid='true'] {
     display: none !important;
 }
 
+/* Every row of songs (Cantos, inside a list, a shared list) has the same least height: three lines fit (title, author · key, a note) and no
+   row is shorter than its neighbours (the owner asked on 2026-12-05) */
+:root {
+    --song-row: 4.5rem;
+}
+
 #app {
     display: flex;
     flex-direction: column;
@@ -1910,7 +1916,7 @@ button.info {
 .item {
     display: flex;
     align-items: center;
-    min-height: 3.5rem;
+    min-height: var(--song-row);
     border-bottom: 1px solid var(--border);
     /* A softer line between songs than the band's weight (a browser without color-mix keeps the line above) */
     border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
@@ -1926,7 +1932,7 @@ button.info {
     flex-direction: column;
     justify-content: center;
     min-width: 0;
-    min-height: 3.5rem;
+    min-height: var(--song-row);
     padding: 0.4rem 0 0.4rem 1.4rem;
     color: var(--text);
     text-decoration: none;
@@ -4536,77 +4542,6 @@ button.srow__tool:disabled {
     color: var(--warn);
 }
 
-.pub-sec {
-    display: inline-block;
-    margin: 0.9rem 0 0.1rem;
-    padding: 0.2rem 0.6rem;
-    color: var(--muted);
-    background: var(--surface-2);
-    border-radius: 0.5rem;
-    font-family: var(--font-body);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
-.pub-list {
-    display: flex;
-    flex-direction: column;
-}
-
-.pub-list .pub-sec {
-    align-self: flex-start;
-}
-
-.pub .pub-row {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 3.25rem;
-    color: var(--accent);
-    border-top: 1px solid var(--line-soft);
-}
-
-.pub-row:hover {
-    background: var(--surface-3, var(--surface-2));
-}
-
-.pub-row.is-plain {
-    color: var(--text-2);
-}
-
-.pub-row__n {
-    flex: none;
-    width: 1.5rem;
-    color: var(--faint);
-    font-variant-numeric: tabular-nums;
-}
-
-.pub-row__text {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-.pub-row__text small {
-    color: var(--muted);
-    font-size: 0.78rem;
-}
-
-.pub-row__key {
-    flex: none;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-}
-
-.pub-row .icon {
-    flex: none;
-    color: var(--disabled);
-}
-
 .pub-banner {
     display: flex;
     align-items: flex-start;
@@ -5460,37 +5395,6 @@ a.button.google-button {
     color: var(--danger);
 }
 
-/* The visitor's list: a row with a ♪ is a link and its button side by side, the border and the hover belong to the pair */
-.pub-row-wrap {
-    display: flex;
-    align-items: center;
-    border-top: 1px solid var(--line-soft);
-}
-
-.pub-row-wrap > .pub-row {
-    flex: 1;
-    min-width: 0;
-    border-top: 0;
-}
-
-.pub-row__listen {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    color: var(--accent);
-    background: none;
-    border: 0;
-    border-radius: 0.6rem;
-    cursor: pointer;
-}
-
-.pub-row__listen:hover {
-    background: var(--surface-2);
-}
-
 .pub-tools__listen[hidden] {
     display: none;
 }
@@ -5527,4 +5431,101 @@ a.button.google-button {
     a.item__listen {
         display: none;
     }
+}
+
+/* ===== One row of songs, the same everywhere (the owner asked on 2026-12-05) ===== */
+.song-list .lrow,
+.song-list .lrow__link {
+    min-height: var(--song-row);
+}
+
+/* The number of a song in a shared list: the list is read in order, so it says where each stands (Cantos and a list of the app have none) */
+.item__n {
+    flex: none;
+    width: 1.6rem;
+    padding-left: 0.2rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.item--numbered .item__open {
+    padding-left: 0.4rem;
+}
+
+/* The "⋯" of a shared song only offers to hear the original: where the ♪ is drawn (600px up) it would be empty, so it goes */
+@media (min-width: 600px) {
+    button.item__more.item__more--listen {
+        display: none;
+    }
+}
+
+/* ----- the visitor's page: the bar's way in, the row of the count, the foot ----- */
+.pub-head__inner {
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.pub .pub-signin {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0 0.8rem;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pub .item__open {
+    color: var(--text);
+}
+
+.pub-meta .pub-sub {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+.pub-rights {
+    margin: 1.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+/* Signed in: the page sits in the app's frame, with its menu (a rail at the left from 900px, the foot of the page on a phone) */
+#app.is-public.is-member {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+#app.is-member > .pub {
+    flex: 1;
+    min-height: 0;
+}
+
+#app.is-member > .menu {
+    position: sticky;
+    bottom: 0;
+}
+
+@media (min-width: 900px) {
+    #app.is-public.is-member {
+        flex-direction: row;
+    }
+
+    #app.is-member > .menu {
+        position: sticky;
+        top: 0;
+        align-self: flex-start;
+        height: 100vh;
+        height: 100dvh;
+    }
+}
+
+/* ".pub a" paints links in the accent: the filled button keeps its own text colour */
+.pub a.button--primary {
+    color: var(--on-accent);
 }

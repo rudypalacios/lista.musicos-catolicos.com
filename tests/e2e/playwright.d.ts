@@ -59,6 +59,8 @@ declare module 'playwright' {
         dismiss(): Promise<void>;
     }
     interface Page {
+        context(): BrowserContext;
+        close(): Promise<void>;
         waitForEvent(event: 'download'): Promise<Download>;
         evaluate<T>(callback: () => T | Promise<T>): Promise<T>;
         evaluate<T, A>(callback: (argument: A) => T | Promise<T>, argument: A): Promise<T>;

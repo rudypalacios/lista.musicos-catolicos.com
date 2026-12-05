@@ -27,7 +27,8 @@ export interface HeaderOptions {
     onSignUp: () => void;
 }
 
-const ENTRIES: ReadonlyArray<{ section: 'songs' | 'lists' | 'settings'; label: string; path: string; glyph: IconName }> = [
+/** The three entries of the menu (the page of a shared list draws the same ones for who is signed in) */
+export const MENU_ENTRIES: ReadonlyArray<{ section: 'songs' | 'lists' | 'settings'; label: string; path: string; glyph: IconName }> = [
     { section: 'songs', label: 'Cantos', path: paths.list(), glyph: 'music' },
     { section: 'lists', label: 'Listados', path: paths.lists(), glyph: 'list' },
     { section: 'settings', label: 'Ajustes', path: paths.settings(), glyph: 'settings' },
@@ -94,7 +95,7 @@ export function createHeader(options: HeaderOptions): Header {
         line.hidden = away || !speaks;
     };
 
-    const entries = ENTRIES.map((entry) => ({
+    const entries = MENU_ENTRIES.map((entry) => ({
         entry,
         element: h('a', { href: entry.path, class: 'menu__entry', 'data-link': true, 'data-section': entry.section },
             icon(entry.glyph, 22), h('span', {}, entry.label)),
