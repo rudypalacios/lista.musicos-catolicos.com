@@ -1,6 +1,6 @@
 import { markFullPull, needsFullPull } from './data/pull-shape.ts';
 import { nearestShift } from './keys.ts';
-import { api, errorKinds, remote } from './api.ts';
+import { accountSettings, api, errorKinds, remote } from './api.ts';
 import { IdbStore } from './data/idb-store.ts';
 import { Library, type SongDraft } from './data/library.ts';
 import { MemoryStore } from './data/memory-store.ts';
@@ -10,6 +10,8 @@ import type { LocalStore } from './data/store.ts';
 import { SyncEngine, SyncStopped } from './data/sync.ts';
 import { COLLECTIONS, type Song } from './data/types.ts';
 import { GUEST_OWNER, type GuestWork } from './guest.ts';
+import { forgetAccountSettingDates, onAccountSettingChosen } from './prefs.ts';
+import { syncAccountSettings } from './settings-sync.ts';
 import { newSongDraft } from './song-draft.ts';
 
 /** `local`: no account, so nothing is synced (see guest.ts) */
@@ -48,6 +50,8 @@ export class App {
     private pendingCount = 0;
     /** No account: nothing is sent or brought (see `startGuest`) */
     private guest = false;
+    /** The settings that follow the account are synced with the next sync: at the start, and after the person chose one (see `account-settings.ts`) */
+    private settingsDue = true;
     private readonly statusListeners = new Set<(status: Status) => void>();
     private readonly dataListeners = new Set<() => void>();
     private readonly savedListeners = new Set<() => void>();
@@ -59,6 +63,10 @@ export class App {
         this.setlists = new Setlists(store, () => void this.afterWrite(undefined));
         this.templates = new Templates(store, () => void this.afterWrite(undefined));
         this.engine = new SyncEngine(store, remote, errorKinds);
+        onAccountSettingChosen(() => {
+            this.settingsDue = true;
+            this.requestSync();
+        });
     }
 
     /**
@@ -130,6 +138,7 @@ export class App {
         await this.templates.yieldMisa();
         await this.store.setOwner(email);
         this.guest = false;
+        this.settingsDue = true;
         this.state = 'idle';
         await this.refreshPending();
         this.emitData();
@@ -145,8 +154,11 @@ export class App {
         if (owner !== null && owner !== email) {
             await this.store.clear();
             this.rejected.clear();
+            // The other person's choices are not this account's: whatever it holds wins
+            forgetAccountSettingDates();
         }
         await this.store.setOwner(email);
+        this.settingsDue = true;
         // A guest who signs in and does not keep what they wrote has just had it cleared above
         this.guest = false;
         if (this.state === 'local') {
@@ -164,6 +176,7 @@ export class App {
     /** Forgets everything on this device (sign out) */
     async wipe(): Promise<void> {
         await this.store.clear();
+        forgetAccountSettingDates();
         this.guest = false;
         this.state = 'idle';
         this.rejected.clear();
@@ -315,6 +328,7 @@ export class App {
             }
             this.rejected = new Set(result.rejected);
             this.state = 'idle';
+            await this.syncSettings(everything);
             // After hearing from the server: only now is a missing Misa really missing (see `ensureMisa`)
             await this.templates.ensureMisa();
             if (result.pulled > 0) {
@@ -324,6 +338,23 @@ export class App {
             this.state = error instanceof SyncStopped ? (error.reason === 'offline' ? 'offline' : 'signed-out') : 'error';
         }
         await this.refreshPending();
+    }
+
+    /**
+     * The settings that follow the account go with a sync when one was chosen here (or at the start, or when the person asks for a full
+     * one). Their failure does not make the sync of songs fail: it is told in the console, and they are tried again with the next sync.
+     */
+    private async syncSettings(full: boolean): Promise<void> {
+        if (!full && !this.settingsDue) {
+            return;
+        }
+        this.settingsDue = false;
+        try {
+            await syncAccountSettings(accountSettings);
+        } catch (error) {
+            this.settingsDue = true;
+            console.error('The settings could not be synced with the account; they will be tried again with the next sync', error);
+        }
     }
 
     status(): Status {

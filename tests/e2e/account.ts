@@ -57,8 +57,8 @@ try {
     await card.getByText('Correo confirmado').waitFor();
     assert.equal(await card.locator('.acct__avatar').textContent(), 'O', 'the letter of the address');
     const cardBox = (await card.boundingBox())!;
-    const lead = (await page.getByText('Se guardan en este dispositivo').boundingBox())!;
-    assert.ok(cardBox.y < lead.y, 'the account is above the settings of the device, not at the end');
+    const lead = (await page.getByText('Se guardan en tu cuenta').boundingBox())!;
+    assert.ok(cardBox.y < lead.y, 'the account is above the settings, not at the end');
     await page.getByRole('button', { name: 'Eliminar mi cuenta…' }).scrollIntoViewIfNeeded();
     const zone = (await page.locator('.settings__danger').boundingBox())!;
     assert.ok(zone.y > lead.y + 300, 'and the way to delete is at the end, apart');

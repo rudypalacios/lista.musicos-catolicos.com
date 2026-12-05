@@ -3,6 +3,7 @@
  * Notation uses the same key as the public site, so the habit carries over.
  */
 import type { Notation } from 'mc-chordpro/chordpro/chord';
+import { ACCOUNT_SETTINGS, type AccountSetting, type Chosen, type Held } from './account-settings.ts';
 import type { Instrument } from './chords/fingering.ts';
 import { isInstrument, parseInstruments } from './chords/instruments.ts';
 import type { ColumnMode } from './fit.ts';
@@ -33,6 +34,7 @@ export function readNotation(): Notation {
 
 export function saveNotation(notation: Notation): void {
     write(NOTATION, notation === 'english' ? 'en' : 'lat');
+    chosen('notation');
 }
 
 /** "Ajustar a la pantalla": on by default, per device (a tablet on a stand wants it, a phone may not) */
@@ -77,6 +79,7 @@ export function readLyricColor(): string | null {
 
 export function saveLyricColor(id: string): void {
     write(LYRIC_COLOR, id);
+    chosen('colors');
 }
 
 /**
@@ -128,6 +131,7 @@ export function readKeepAwake(): boolean {
 
 export function saveKeepAwake(on: boolean): void {
     write(KEEP_AWAKE, on ? 'si' : 'no');
+    chosen('keepAwake');
 }
 
 const INSTRUMENTS_KEY = 'lista:instrumentos';
@@ -140,6 +144,7 @@ export function readInstruments(): Instrument[] {
 
 export function saveInstruments(instruments: readonly Instrument[]): void {
     write(INSTRUMENTS_KEY, JSON.stringify(instruments));
+    chosen('instruments');
 }
 
 /** The tab of the chord sheet seen last, on this device: the sheet opens on it again */
@@ -151,4 +156,70 @@ export function readInstrumentTab(): Instrument | null {
 
 export function saveInstrumentTab(instrument: Instrument): void {
     write(INSTRUMENT_TAB, instrument);
+}
+
+// --- The settings that follow the account (account-settings.ts): this device keeps its own copy, and when each was chosen ---
+
+const STAMPS = 'lista:ajustes-fecha';
+
+function readStamps(): Partial<Record<AccountSetting, number>> {
+    try {
+        const parsed: unknown = JSON.parse(read(STAMPS) ?? '{}');
+
+        return typeof parsed === 'object' && parsed !== null ? (parsed as Partial<Record<AccountSetting, number>>) : {};
+    } catch {
+        return {};
+    }
+}
+
+function stamp(key: AccountSetting, at: number): void {
+    write(STAMPS, JSON.stringify({ ...readStamps(), [key]: at }));
+}
+
+/** A different account is on this device: what it holds of the settings must not be weighed against the last person's choices */
+export function forgetAccountSettingDates(): void {
+    write(STAMPS, '{}');
+}
+
+const listeners = new Set<(key: AccountSetting) => void>();
+
+/** Called when the person chooses one of the settings that follow the account (not when a sync brings one) */
+export function onAccountSettingChosen(listener: (key: AccountSetting) => void): void {
+    listeners.add(listener);
+}
+
+function chosen(key: AccountSetting): void {
+    stamp(key, Date.now());
+    listeners.forEach((listener) => listener(key));
+}
+
+const STORED_KEYS: Record<AccountSetting, string> = { notation: NOTATION, colors: LYRIC_COLOR, keepAwake: KEEP_AWAKE, instruments: INSTRUMENTS_KEY };
+
+/** What this device holds of the settings that follow the account: only what was ever chosen here (the rest is the default) */
+export function heldAccountSettings(): Held {
+    const stamps = readStamps();
+    const held: Held = {};
+    for (const key of ACCOUNT_SETTINGS) {
+        if (read(STORED_KEYS[key]) === null) {
+            continue;
+        }
+        const value = key === 'notation' ? readNotation() : key === 'colors' ? readLyricColor() : key === 'keepAwake' ? readKeepAwake() : readInstruments();
+        held[key] = { value, updatedAt: stamps[key] ?? 0 };
+    }
+
+    return held;
+}
+
+/** Keeps a choice the account brought (or the one it just accepted from this device), with the moment it was made */
+export function keepAccountSetting(key: AccountSetting, choice: Chosen): void {
+    if (key === 'notation') {
+        write(NOTATION, choice.value === 'english' ? 'en' : 'lat');
+    } else if (key === 'colors') {
+        write(LYRIC_COLOR, String(choice.value));
+    } else if (key === 'keepAwake') {
+        write(KEEP_AWAKE, choice.value === true ? 'si' : 'no');
+    } else {
+        write(INSTRUMENTS_KEY, JSON.stringify(choice.value));
+    }
+    stamp(key, choice.updatedAt);
 }

@@ -4,7 +4,9 @@ import { sheetHtml } from 'mc-chordpro/chordpro/sheet';
 import type { App } from '../app.ts';
 import { h, link, setSheet } from '../dom.ts';
 import type { ColumnMode } from '../fit.ts';
-import { readColumns, readFit, readKeepAwake, readNotation, saveColumns, saveFit, saveKeepAwake, saveLyricColor, saveNotation } from '../prefs.ts';
+import type { Instrument } from '../chords/fingering.ts';
+import { INSTRUMENTS } from '../chords/instruments.ts';
+import { readColumns, readFit, readInstruments, readKeepAwake, readNotation, saveColumns, saveFit, saveInstruments, saveKeepAwake, saveLyricColor, saveNotation } from '../prefs.ts';
 import { applyReadingColors, chosenReadingColors, paintReadingColors, READING_COLORS } from '../settings.ts';
 import { paths } from '../router.ts';
 import { showToast } from '../toast.ts';
@@ -15,12 +17,14 @@ import type { Account, Navigate, View } from './types.ts';
 const SAMPLE = '[C]Abrimos la [G]puerta de [Am]casa\n[F]Entra, her[G]mano, ven';
 
 /**
- * The settings of this device: how chords are named, the colours of the lyrics and chords, whether the
- * song fits the screen, how many columns, and whether the screen stays on. They live on the device (a
- * tablet on a stand wants other things than a phone) and apply at once.
+ * The settings: how chords are named, the colours of the lyrics and chords, the instruments whose chord diagrams are shown and whether
+ * the screen stays on follow the account to every device (`account-settings.ts`); whether the song fits the screen and how many columns
+ * stay on each device (a tablet on a stand wants other things than a phone). They apply at once.
  */
 export function settingsView(data: App, account: Account, navigate: Navigate): View {
-    const saved = (): void => void showToast('Ajuste guardado en este dispositivo');
+    const forAccount = account.email !== null;
+    /** A setting that follows the account says so; a guest has no account, and the two device ones never leave it */
+    const saved = (follows = false): void => void showToast(follows && forAccount ? 'Ajuste guardado en tu cuenta' : 'Ajuste guardado en este dispositivo');
 
     /** A group of radio buttons that saves the chosen value as soon as it changes */
     const choice = <T extends string>(
@@ -29,6 +33,7 @@ export function settingsView(data: App, account: Account, navigate: Navigate): V
         current: T,
         options: readonly { value: T; label: string }[],
         save: (value: T) => void,
+        follows = false,
     ): HTMLElement => {
         const set = h('fieldset', { class: 'choice' }, h('legend', {}, legend));
         for (const option of options) {
@@ -36,7 +41,7 @@ export function settingsView(data: App, account: Account, navigate: Navigate): V
             input.checked = option.value === current;
             input.addEventListener('change', () => {
                 save(option.value);
-                saved();
+                saved(follows);
             });
             const label = h('label', { class: 'choice__option' }, input);
             label.append(option.label);
@@ -69,7 +74,7 @@ export function settingsView(data: App, account: Account, navigate: Navigate): V
             input.addEventListener('change', () => {
                 saveLyricColor(colors.id);
                 applyReadingColors();
-                saved();
+                saved(true);
             });
             const demo = h('span', { class: 'pair__sample', 'aria-hidden': 'true' },
                 h('span', { class: 'pair__chords' }, ...['C', 'G', 'Am'].map((name) => {
@@ -99,15 +104,41 @@ export function settingsView(data: App, account: Account, navigate: Navigate): V
     awake.checked = readKeepAwake();
     awake.addEventListener('change', () => {
         saveKeepAwake(awake.checked);
-        saved();
+        saved(true);
     });
+
+    /** The instruments whose chord diagrams are shown: at least one stays on, or touching a chord would show nothing */
+    const instruments = h('fieldset', { class: 'choice' }, h('legend', {}, 'Instrumentos'),
+        h('p', { class: 'muted' }, 'Al tocar un acorde de la letra se ve cómo se toca en los instrumentos que actives aquí.'));
+    const boxes: { id: Instrument; box: HTMLInputElement }[] = [];
+    for (const instrument of INSTRUMENTS) {
+        const box = h('input', { type: 'checkbox', value: instrument.id });
+        box.checked = readInstruments().includes(instrument.id);
+        box.addEventListener('change', () => {
+            const on = boxes.filter((other) => other.box.checked).map((other) => other.id);
+            if (on.length === 0) {
+                box.checked = true;
+                void showToast('Deja al menos un instrumento activo');
+
+                return;
+            }
+            saveInstruments(on);
+            saved(true);
+        });
+        boxes.push({ id: instrument.id, box });
+        const label = h('label', { class: 'choice__option' }, box);
+        label.append(instrument.label);
+        instruments.append(label);
+    }
 
     const element = h(
         'div',
         { class: 'page settings' },
         h('h2', { class: 'sr-only' }, 'Ajustes'),
         accountCard(data, account),
-        h('p', { class: 'muted' }, 'Se guardan en este dispositivo y se aplican al momento.'),
+        h('p', { class: 'muted' }, forAccount
+            ? 'Se guardan en tu cuenta y valen en todos tus dispositivos, menos los dos últimos, que son de cada dispositivo. Se aplican al momento.'
+            : 'Se guardan en este dispositivo y se aplican al momento. Si creas una cuenta, valdrán en todos tus dispositivos.'),
         sample,
         choice<Notation>('notation', 'Nombre de los acordes', readNotation(), [
             { value: 'latin', label: 'Do, Re, Mi' },
@@ -115,11 +146,12 @@ export function settingsView(data: App, account: Account, navigate: Navigate): V
         ], (value) => {
             saveNotation(value);
             drawSample(value);
-        }),
+        }, true),
         readingColors,
-        h('div', { class: 'choice' }, h('label', { class: 'choice__option', for: 'setting-fit' }, fit, 'Ajustar la letra a la pantalla')),
+        instruments,
         h('div', { class: 'choice' }, h('label', { class: 'choice__option', for: 'setting-awake' }, awake, 'Mantener la pantalla encendida al leer o cantar un canto')),
-        choice<ColumnMode>('columns', 'Columnas en pantallas anchas', readColumns(), [
+        h('div', { class: 'choice' }, h('label', { class: 'choice__option', for: 'setting-fit' }, fit, 'Ajustar la letra a la pantalla (solo en este dispositivo)')),
+        choice<ColumnMode>('columns', 'Columnas en pantallas anchas (solo en este dispositivo)', readColumns(), [
             { value: 'auto', label: 'Automático (las que necesite el canto)' },
             { value: 'one', label: 'Siempre una' },
             { value: 'two', label: 'Siempre dos' },
