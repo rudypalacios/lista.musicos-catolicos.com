@@ -49,6 +49,12 @@ declare module 'playwright' {
     interface ApiResponse {
         headers(): Record<string, string>;
     }
+    /** What `waitForResponse` hands back: the request that was answered and the status it got */
+    interface SeenResponse {
+        url(): string;
+        status(): number;
+        request(): { method(): string };
+    }
     interface Route {
         fetch(): Promise<ApiResponse>;
         fulfill(options: { response?: ApiResponse; headers?: Record<string, string>; status?: number; contentType?: string; body?: string }): Promise<void>;
@@ -83,6 +89,7 @@ declare module 'playwright' {
         reload(): Promise<unknown>;
         goBack(): Promise<unknown>;
         waitForURL(match: (url: URL) => boolean): Promise<void>;
+        waitForResponse(match: (response: SeenResponse) => boolean): Promise<SeenResponse>;
         addInitScript(script: () => void): Promise<void>;
         url(): string;
         setViewportSize(size: { width: number; height: number }): Promise<void>;

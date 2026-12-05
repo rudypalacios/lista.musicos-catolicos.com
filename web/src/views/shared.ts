@@ -1,4 +1,4 @@
-import { api, ApiError, readShared } from '../api.ts';
+import { api, ApiError, opened, readShared } from '../api.ts';
 import { initialOf } from '../account.ts';
 import { h, setSheet } from '../dom.ts';
 import { icon } from '../icons.ts';
@@ -655,6 +655,20 @@ export function startShared(root: HTMLElement, code: string): void {
         }
     };
 
+    /**
+     * A person signed in on this browser keeps the link in "Compartidos → Conmigo" (the server keeps only its code). Once per page, and
+     * only for a link the server just answered: a failure (no connection, a locked account) loses nothing but the shortcut, so it is
+     * not shown, and opening the link again keeps it.
+     */
+    let remembered = false;
+    const remember = (): void => {
+        if (remembered || member === null || list === null || fromCopy !== null) {
+            return;
+        }
+        remembered = true;
+        opened.remember(code).catch(() => undefined);
+    };
+
     const load = (): void => {
         document.title = 'Enlace compartido · Músicos Católicos';
         show(h('p', { class: 'pub-wait', role: 'status' }, h('span', { class: 'spinner spinner--big', 'aria-hidden': 'true' }), 'Abriendo el enlace…'));
@@ -663,6 +677,7 @@ export function startShared(root: HTMLElement, code: string): void {
                 list = data;
                 fromCopy = null;
                 render();
+                remember();
                 // Kept on this device so it opens with no connection; nobody waits for it
                 await copies.save(code, data);
             })
@@ -726,6 +741,7 @@ export function startShared(root: HTMLElement, code: string): void {
     // new; a visitor, no connection or a locked account all answer with an error, and the page stays the visitor's
     api.me().then((me) => {
         member = me.email;
+        remember();
         if (list !== null && matchRoute(location.pathname).name === 'shared' && document.querySelector('.pub-page') !== null) {
             render();
         }

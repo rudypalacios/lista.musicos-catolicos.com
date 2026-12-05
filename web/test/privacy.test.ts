@@ -43,6 +43,12 @@ describe('the text about the data', () => {
         assert.ok(everything.length < 9000, `the text stays short (${everything.length} characters)`);
     });
 
+    it('says that the links of others opened with an account are kept as codes, that the sharer does not learn of it, and that importing leaves no record', () => {
+        assert.match(everything, /Compartidos → Conmigo/);
+        assert.match(everything, /Quien los compartió no sabe que los abriste/);
+        assert.match(everything, /importarlo no deja ningún registro/);
+    });
+
     it('says what signing in with Google keeps and asks for, and that nothing of Google is contacted before the touch', () => {
         assert.match(everything, /Continuar con Google/);
         assert.match(everything, /el identificador de tu cuenta de Google: nada más de tu perfil/);

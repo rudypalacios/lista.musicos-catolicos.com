@@ -27,7 +27,7 @@ export function routeView(data: App, route: Route, navigate: Navigate, account: 
         case 'lists':
             return Promise.resolve(listsView(data, navigate));
         case 'shares':
-            return Promise.resolve(sharesView(account));
+            return Promise.resolve(sharesView(navigate, account));
         case 'setlist':
         case 'sections':
         case 'add':

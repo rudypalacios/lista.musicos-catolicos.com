@@ -311,6 +311,8 @@ final class AccountDeletionApiTest extends TestCase
         $this->pushSong($beto, 'Canto de Beto');
         $anaCode = $this->shareSong($ana);
         $betoCode = $this->shareSong($beto);
+        $this->call('PUT', '/api/opened/' . $betoCode, [], $ana);
+        $this->call('PUT', '/api/opened/' . $anaCode, [], $beto);
         (new GoogleAccounts($this->pdo, new \App\Auth\Authenticator($this->pdo), new \App\Auth\EmailTokens($this->pdo)))
             ->signIn(new GoogleIdentity('sub-ana', 'ana@example.com'), 1);
         $this->lockAccount('ana@example.com');
@@ -321,7 +323,7 @@ final class AccountDeletionApiTest extends TestCase
         $this->assertSame(200, $this->call('GET', '/api/health')->getStatusCode());
 
         $this->assertFalse($this->userExists('ana@example.com'));
-        foreach (['sessions', 'email_tokens', 'identities', 'shares', 'song_shares', 'songs', 'setlists', 'templates', 'sync_state', 'user_settings'] as $table) {
+        foreach (['sessions', 'email_tokens', 'identities', 'shares', 'song_shares', 'songs', 'setlists', 'templates', 'sync_state', 'user_settings', 'opened_shares'] as $table) {
             $this->assertSame(0, (int) Query::scalar($this->pdo, 'SELECT COUNT(*) FROM ' . $table . ' WHERE user_id NOT IN (SELECT id FROM users)'), $table . ' has nothing of a deleted account');
         }
         $this->assertSame(404, $this->call('GET', '/api/shared/' . $anaCode)->getStatusCode());
@@ -330,6 +332,8 @@ final class AccountDeletionApiTest extends TestCase
         $this->assertTrue($this->userExists('beto@example.com'));
         $this->assertSame(1, $this->rows('songs', 'beto@example.com'));
         $this->assertSame(1, $this->rows('song_shares', 'beto@example.com'));
+        $this->assertSame(0, $this->rows('opened_shares', 'ana@example.com'));
+        $this->assertSame(1, $this->rows('opened_shares', 'beto@example.com'), 'what Beto opened is his');
         $this->assertSame(200, $this->call('GET', '/api/shared/' . $betoCode)->getStatusCode());
         $this->assertSame(['Canto de Beto'], array_column($this->body($this->call('GET', '/api/sync?since=0', null, $beto))['songs'], 'title'));
     }

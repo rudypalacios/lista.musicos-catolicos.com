@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { CODE_PATTERN, shareFailure, sharedByMe, shareSummary, shareUrl } from '../src/share.ts';
+import { CODE_PATTERN, shareFailure, openedRow, sharedByMe, shareSummary, shareUrl } from '../src/share.ts';
 
 describe('shareUrl', () => {
     it('is the address of this site and the code', () => {
@@ -48,5 +48,17 @@ describe('sharedByMe', () => {
         assert.deepEqual(rows.map((row) => row.title), ['Rosario', 'Pan de vida', 'Misa', 'Ven']);
         assert.deepEqual(rows.map((row) => row.detail), ['Listado · solo el orden', 'Canto', 'Listado · con letra y acordes', 'Canto · Ana']);
         assert.deepEqual(sharedByMe({ lists: [], songs: [] }), []);
+    });
+});
+
+describe('openedRow', () => {
+    it('says what a link is, and that a stopped one is no longer available', () => {
+        const base = { code: 'a', openedAt: 1 };
+        assert.deepEqual(openedRow({ ...base, available: true, kind: 'list', title: 'Misa', withLyrics: true }),
+            { title: 'Misa', detail: 'Listado · con letra y acordes', available: true });
+        assert.deepEqual(openedRow({ ...base, available: true, kind: 'list', title: 'Misa', withLyrics: false }).detail, 'Listado · solo el orden');
+        assert.deepEqual(openedRow({ ...base, available: true, kind: 'song', title: 'Ven', author: 'Ana' }).detail, 'Canto · Ana');
+        assert.deepEqual(openedRow({ ...base, available: true, kind: 'song', title: 'Ven', author: '' }).detail, 'Canto');
+        assert.deepEqual(openedRow({ ...base, available: false }), { title: 'Enlace que ya no funciona', detail: 'Ya no está disponible', available: false });
     });
 });

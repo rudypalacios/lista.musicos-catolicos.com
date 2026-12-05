@@ -28,6 +28,7 @@ use App\Http\Actions\HealthAction;
 use App\Http\Actions\LoginAction;
 use App\Http\Actions\LogoutAction;
 use App\Http\Actions\MeAction;
+use App\Http\Actions\OpenedAction;
 use App\Http\Actions\PullAction;
 use App\Http\Actions\PushAction;
 use App\Http\Actions\RegisterAction;
@@ -52,6 +53,7 @@ use App\Security\ProofOfWork;
 use App\Security\RateLimiter;
 use App\Security\Secrets;
 use App\Share\MissThrottle;
+use App\Share\OpenedShares;
 use App\Share\ShareRepository;
 use App\Share\SongShareRepository;
 use App\Settings\SettingsRepository;
@@ -108,6 +110,7 @@ final class AppFactory
         $feed = new ChangeFeed($songs, $setlists, $templates);
         $shares = new ShareRepository($pdo);
         $songShares = new SongShareRepository($pdo);
+        $opened = new OpenedShares($pdo, $shares, $songShares);
         $misses = new MissThrottle($pdo);
         $settings = new SettingsRepository($pdo);
 
@@ -124,6 +127,7 @@ final class AppFactory
             $feed,
             $shares,
             $songShares,
+            $opened,
             $misses,
             $accounts,
             $proof,
@@ -169,6 +173,12 @@ final class AppFactory
             $setting = new SettingsAction($settings);
             $api->get('/settings', [$setting, 'read'])->add(new RequireUser($authenticator));
             $api->put('/settings', [$setting, 'change'])->add(new RequireUser($authenticator));
+
+            // The links of others the person opened ("Compartidos → Conmigo")
+            $open = new OpenedAction($opened);
+            $api->get('/opened', [$open, 'index'])->add(new RequireUser($authenticator));
+            $api->put('/opened/{code}', [$open, 'remember'])->add(new RequireUser($authenticator));
+            $api->delete('/opened/{code}', [$open, 'forget'])->add(new RequireUser($authenticator));
 
             // Sharing a list by a link (the person's side, with a session) and reading what a link shows (anyone's)
             $api->get('/lists/{id}/share', new ShareStatusAction($shares))->add(new RequireUser($authenticator));

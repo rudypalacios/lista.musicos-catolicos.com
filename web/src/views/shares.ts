@@ -1,30 +1,54 @@
-import { ApiError, readShares } from '../api.ts';
+import { ApiError, opened, readShares } from '../api.ts';
 import { h } from '../dom.ts';
-import { paths } from '../router.ts';
-import { shareFailure, sharedByMe, type SharedByMe } from '../share.ts';
 import { icon } from '../icons.ts';
+import { paths } from '../router.ts';
+import { openedRow, shareFailure, sharedByMe, type OpenedLink, type SharedByMe } from '../share.ts';
+import { showToast } from '../toast.ts';
 import { createShareSheet } from './share-sheet.ts';
-import type { Account, View } from './types.ts';
+import { createSheet, sheetAction, sheetHead, sheetList } from './sheet.ts';
+import type { Account, Navigate, View } from './types.ts';
+
+/** The tab the person was on, so coming back to Compartidos finds it as it was left */
+let lastTab: 'conmigo' | 'por-mi' = 'conmigo';
 
 /**
- * "Compartidos → Por mí": every link the person has on, lists and songs, newest first. Touching a row opens what it shows;
- * its "⋯" opens the same sheet as "Compartir" (copy the link, the lyrics switch, stop sharing), and stopping redraws the list.
- * It is a thing the server knows, so it needs a connection and an account.
+ * "Compartidos": **Conmigo** (the links of others the person opened with their account, kept by the server as codes and read every
+ * time; a stopped one stays as "Ya no está disponible" until they remove it) and **Por mí** (every link the person has on, lists and
+ * songs, newest first). Touching a row opens what it shows; its "⋯" opens what is done to it: for Conmigo, import it or remove it, for
+ * Por mí the same sheet as "Compartir". It is a thing the server knows, so it needs a connection and an account.
  */
-export function sharesView(account: Account): View {
-    const element = h('div', { class: 'page' }, h('h2', {}, 'Compartidos'),
-        h('p', { class: 'muted' }, 'Los enlaces que tienes activos. Cualquiera con el enlace puede leer lo que compartes.'));
-    const body = h('div', { class: 'shares' });
-    element.append(body);
+export function sharesView(navigate: Navigate, account: Account): View {
+    const element = h('div', { class: 'page' }, h('h2', { class: 'sr-only' }, 'Compartidos'));
+    const tabs = h('div', { class: 'shares__tabs', role: 'tablist', 'aria-label': 'Compartidos' });
+    const body = h('div', { class: 'shares', role: 'tabpanel' });
+    element.append(tabs, body);
     let alive = true;
 
     const shareSheet = createShareSheet(() => void load());
-    element.append(shareSheet.element);
+    const optionsSheet = createSheet('Opciones del enlace', undefined, { anchored: true });
+    optionsSheet.element.classList.add('sheet-layer--window');
+    element.append(shareSheet.element, optionsSheet.element);
 
     const say = (...content: Array<Node | string>): void => body.replaceChildren(h('p', { class: 'empty', role: 'status' }, ...content));
+    const waiting = (): void => say(h('span', { class: 'spinner', 'aria-hidden': 'true' }), ' Cargando…');
 
-    const row = (item: SharedByMe): HTMLElement => {
-        const more = h('button', { type: 'button', class: 'lrow__more', 'aria-label': `Más opciones: ${item.title}` }, icon('more', 22));
+    const fail = (failure: unknown): void => {
+        const retry = h('button', { type: 'button', class: 'button' }, 'Reintentar');
+        retry.addEventListener('click', () => {
+            waiting();
+            void load();
+        });
+        body.replaceChildren(
+            h('p', { class: 'error', role: 'alert' }, failure instanceof ApiError ? shareFailure(failure) : 'No se pudieron cargar tus enlaces.'),
+            h('div', { class: 'actions' }, retry));
+    };
+
+    const moreButton = (title: string): HTMLButtonElement =>
+        h('button', { type: 'button', class: 'lrow__more', 'aria-label': `Más opciones: ${title}` }, icon('more', 22));
+
+    // --- Por mí ---
+    const mineRow = (item: SharedByMe): HTMLElement => {
+        const more = moreButton(item.title);
         more.addEventListener('click', () => shareSheet.open({ id: item.id, title: item.title, kind: item.kind }));
 
         return h('li', { class: 'lrow' },
@@ -33,37 +57,82 @@ export function sharesView(account: Account): View {
             more);
     };
 
+    // --- Conmigo ---
+    const withMeRow = (link: OpenedLink): HTMLElement => {
+        const row = openedRow(link);
+        const more = moreButton(row.title);
+        more.addEventListener('click', () => {
+            optionsSheet.body.replaceChildren(sheetHead(row.title, row.detail), sheetList(
+                ...(row.available ? [sheetAction('download', 'Importar a mis listados', () => optionsSheet.close(() => navigate(paths.importShared(link.code))), { hint: 'Una copia tuya, sin cambiar el original' })] : []),
+                sheetAction('trash', 'Quitar de la lista', () => {
+                    optionsSheet.close(() => {
+                        opened.forget(link.code)
+                            .then(() => {
+                                showToast('Quitado de Compartidos', 3000, true);
+
+                                return load();
+                            })
+                            .catch(fail);
+                    });
+                }, { danger: true, hint: 'Solo la quita de aquí; el enlace sigue funcionando para quien lo tenga' })));
+            optionsSheet.open(more);
+        });
+        const lines = [h('span', { class: 'lrow__title' }, row.title), h('span', { class: 'lrow__detail' }, row.detail)];
+
+        return h('li', { class: 'lrow' },
+            row.available
+                ? h('a', { class: 'lrow__link', href: paths.shared(link.code), 'data-link': true }, ...lines)
+                : h('div', { class: 'lrow__link' }, ...lines),
+            more);
+    };
+
+    const drawTabs = (): void => {
+        tabs.replaceChildren(...([['conmigo', 'Conmigo'], ['por-mi', 'Por mí']] as const).map(([id, label]) => {
+            const tab = h('button', { type: 'button', class: 'shares__tab', role: 'tab', 'aria-selected': String(lastTab === id) }, label);
+            tab.addEventListener('click', () => {
+                if (lastTab !== id) {
+                    lastTab = id;
+                    drawTabs();
+                    waiting();
+                    void load();
+                }
+            });
+
+            return tab;
+        }));
+    };
+
     const load = async (): Promise<void> => {
         if (account.email === null) {
-            say('Para compartir necesitas iniciar sesión con tu cuenta.');
+            say('Para ver lo que te comparten y lo que compartes necesitas iniciar sesión con tu cuenta.');
 
             return;
         }
+        const tab = lastTab;
         try {
-            const rows = sharedByMe(await readShares());
-            if (!alive) {
+            const mine = tab === 'por-mi';
+            const rows = mine ? sharedByMe(await readShares()).map(mineRow) : (await opened.list()).map(withMeRow);
+            // The person may have changed tab while it was loading
+            if (!alive || tab !== lastTab) {
                 return;
             }
             if (rows.length === 0) {
-                say('Todavía no compartes nada. Comparte un listado o un canto desde su menú ⋯ y aparecerá aquí.');
+                say(mine
+                    ? 'Todavía no compartes nada. Comparte un listado o un canto desde su menú ⋯ y aparecerá aquí.'
+                    : 'Aquí aparecen los listados y cantos que te comparten, cuando abres su enlace con tu cuenta iniciada.');
 
                 return;
             }
-            body.replaceChildren(h('ul', { class: 'lrows' }, ...rows.map(row)));
+            body.replaceChildren(h('ul', { class: 'lrows' }, ...rows));
         } catch (failure) {
-            if (!alive) {
-                return;
+            if (alive && tab === lastTab) {
+                fail(failure);
             }
-            const retry = h('button', { type: 'button', class: 'button' }, 'Reintentar');
-            retry.addEventListener('click', () => {
-                say(h('span', { class: 'spinner', 'aria-hidden': 'true' }), ' Cargando…');
-                void load();
-            });
-            body.replaceChildren(h('p', { class: 'error', role: 'alert' }, failure instanceof ApiError ? shareFailure(failure) : 'No se pudieron cargar tus enlaces.'), h('div', { class: 'actions' }, retry));
         }
     };
 
-    say(h('span', { class: 'spinner', 'aria-hidden': 'true' }), ' Cargando…');
+    drawTabs();
+    waiting();
     void load();
 
     return {
@@ -71,6 +140,7 @@ export function sharesView(account: Account): View {
         dispose: () => {
             alive = false;
             shareSheet.release();
+            optionsSheet.release();
         },
     };
 }

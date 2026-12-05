@@ -1,7 +1,7 @@
 /** Thin client for the JSON API (src/Http). Every failure is an ApiError the UI can tell apart. */
 import type { Chosen } from './account-settings.ts';
 import type { ErrorKinds } from './data/sync.ts';
-import type { ShareState, SharesIndex } from './share.ts';
+import type { OpenedLink, ShareState, SharesIndex } from './share.ts';
 import type { SharedList } from './shared-model.ts';
 import type { Collection, Pulled, Pushed, Records, Remote, Setlist, Song, Stamped, Template } from './data/types.ts';
 
@@ -182,6 +182,13 @@ export const accountSettings = {
     read: (): Promise<Record<string, Chosen>> => request<{ settings: Record<string, Chosen> }>('GET', '/api/settings').then((answer) => answer.settings),
     change: (changes: Record<string, Chosen>): Promise<Record<string, Chosen>> =>
         request<{ settings: Record<string, Chosen> }>('PUT', '/api/settings', { changes }).then((answer) => answer.settings),
+};
+
+/** The links of others the person opened ("Compartidos → Conmigo"): the server keeps only the codes and reads each link every time */
+export const opened = {
+    list: (): Promise<OpenedLink[]> => request<{ opened: OpenedLink[] }>('GET', '/api/opened').then((answer) => answer.opened),
+    remember: (code: string): Promise<unknown> => request<unknown>('PUT', `/api/opened/${code}`, {}),
+    forget: (code: string): Promise<unknown> => request<unknown>('DELETE', `/api/opened/${code}`, {}),
 };
 
 /** Giving a list out by a link (the person's side: it needs a session) */
