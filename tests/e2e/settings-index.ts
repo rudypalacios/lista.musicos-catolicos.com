@@ -39,7 +39,29 @@ try {
     assert.match(await phone.locator('.srow--section').first().innerText(), /C, D, E · Clásico/);
     pass('the summary under a category follows the setting');
 
+    // ----- the account card does not blink when the category changes (it used to draw "Entras con…" and the chip a moment late) -----
+    const wideCheck = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+    wideCheck.on('pageerror', (error) => problems.push(error.message));
+    await signIn(wideCheck, server.base);
+    await openSection(wideCheck, 'Ajustes');
+    await wideCheck.locator('.acct__chip').waitFor();
+    await wideCheck.locator('.settings__sections').getByRole('link', { name: /^Instrumentos/ }).click();
+    await wideCheck.locator('.settings__title', { hasText: 'Instrumentos' }).waitFor();
+    // Looked at the instant the new screen exists: the card already says everything, so nothing below it moves
+    assert.equal(await wideCheck.locator('.acct__chip').count(), 1, 'the confirmed chip is there at once');
+    assert.match(await wideCheck.locator('.acct__how').innerText(), /Entras con/, 'and how the person signs in');
+    pass('changing category redraws the account card complete, with no jump');
+
+    // ----- one pair of colours per row on a phone -----
+    await openSetting(phone, 'Lectura');
+    const pairBoxes = await phone.evaluate(() => Array.from(document.querySelectorAll('.pair')).map((node) => node.getBoundingClientRect().top));
+    assert.equal(new Set(pairBoxes.map((top) => Math.round(top))).size, pairBoxes.length, 'each pair has its own row');
+    const rowBox = await phone.locator('[data-setting="notacion"]').boundingBox();
+    assert.ok(rowBox !== null && rowBox.height < 80, 'the name of the chords and its options share one row');
+    pass('on a phone the colour pairs are one per row and the chord names sit on a single row');
+
     // ----- the search -----
+    await openSection(phone, 'Ajustes');
     await phone.getByLabel('Buscar un ajuste').fill('colum');
     await phone.locator('.srow--hit').first().waitFor();
     assert.equal(await phone.locator('.settings__sections').isVisible(), false, 'the results take the place of the categories');

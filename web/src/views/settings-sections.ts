@@ -63,7 +63,8 @@ function switchRow(id: string, label: string, note: string | null, checked: bool
 
 /** A segmented control: radios that look like a row of buttons (a few short options) and save as soon as one is chosen */
 function segmented<T extends string>(id: string, label: string, current: T, options: readonly { value: T; label: string }[], save: (value: T) => void): HTMLElement {
-    const set = h('fieldset', { class: 'srow srow--seg', 'data-setting': id }, h('legend', { class: 'srow__label' }, label));
+    // A radiogroup, not a fieldset: a legend cannot sit on the same row as the control
+    const set = h('div', { class: 'srow srow--seg', role: 'radiogroup', 'aria-labelledby': `label-${id}`, 'data-setting': id }, h('span', { id: `label-${id}`, class: 'srow__label' }, label));
     const control = h('div', { class: 'segctl' });
     for (const option of options) {
         const input = h('input', { type: 'radio', name: id, value: option.value });
