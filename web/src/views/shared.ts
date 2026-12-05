@@ -1,4 +1,5 @@
-import { ApiError, readShared } from '../api.ts';
+import { api, ApiError, readShared } from '../api.ts';
+import { initialOf } from '../account.ts';
 import { h, setSheet } from '../dom.ts';
 import { icon } from '../icons.ts';
 import { readChords, readNotation, saveChords } from '../prefs.ts';
@@ -13,8 +14,9 @@ import { dragOffset, isSwipe, swipeAxis, type Axis } from '../swipe.ts';
 import type { Song } from '../data/types.ts';
 import { pageIndexOf, pagesOf, positionText, squaresLayout } from '../data/pages.ts';
 import { createReader, type Reader } from './reader.ts';
-import { createSheet, dismissSheetOnBack } from './sheet.ts';
-import { createListenSheet, listenableOf, listenButton } from './listen.ts';
+import { createSheet, dismissSheetOnBack, sheetHead, sheetList } from './sheet.ts';
+import { MENU_ENTRIES } from './header.ts';
+import { createListenSheet, listenableOf, listenAction, listenButton } from './listen.ts';
 
 /**
  * A list (or one song) somebody shared, as a visitor reads it: no account, no menu, nothing to edit or save. It is the same app (the same
@@ -48,13 +50,41 @@ function external(href: string, ...children: (Node | string)[]): HTMLAnchorEleme
     return h('a', { href, target: '_blank', rel: 'noopener' }, ...children);
 }
 
-/** The thin bar of the list: just the mark of the site */
+/** The thin bar of the list: the mark of the site and, at the right, the way in for who has no account */
 function header(): HTMLElement {
     const brand = h('a', { class: 'pub-brand', href: `${SITE}/`, target: '_blank', rel: 'noopener' });
     setSheet(brand, MARK);
     brand.append('Músicos Católicos');
+    // A plain link (no data-link): it leaves this page for the app, which opens on its welcome when nobody is in
+    const signIn = h('a', { class: 'pub-signin', href: paths.list() }, 'Accede a tu cuenta');
 
-    return h('header', { class: 'pub-head' }, h('div', { class: 'pub-wrap pub-head__inner' }, brand));
+    return h('header', { class: 'pub-head' }, h('div', { class: 'pub-wrap pub-head__inner' }, brand, signIn));
+}
+
+/**
+ * For a person who is signed in the page is dressed as the app: its own bar (the way back to Listados) and its menu, with Listados
+ * marked. Both are links that leave for the app (it loads on its own); there is no sync dot here because this page holds no data of the
+ * device to sync.
+ */
+function memberBar(): HTMLElement {
+    return h('header', { class: 'bar bar--shell' },
+        h('a', { class: 'bar__back', href: paths.lists(), 'aria-label': 'Volver a Listados' }, icon('arrow-left', 18), 'Listados'));
+}
+
+function memberMenu(email: string): HTMLElement {
+    return h('nav', { class: 'menu', 'aria-label': 'Menú' },
+        h('span', { class: 'menu__brand' }, 'Lista'),
+        ...MENU_ENTRIES.map((entry) => {
+            const link = h('a', { href: entry.path, class: 'menu__entry' }, icon(entry.glyph, 22), h('span', {}, entry.label));
+            if (entry.section === 'lists') {
+                link.setAttribute('aria-current', 'page');
+            }
+
+            return link;
+        }),
+        h('a', { class: 'menu__foot menu__foot--account', href: paths.settings(), 'aria-label': `Tu cuenta: ${email}` },
+            h('span', { class: 'menu__avatar menu__avatar--ok', 'aria-hidden': 'true' }, initialOf(email)),
+            h('span', { class: 'menu__email', title: email }, email)));
 }
 
 /**
@@ -158,11 +188,19 @@ export function startShared(root: HTMLElement, code: string): void {
     let slideFrom: 'next' | 'previous' | null = null;
     let navigate: { previous: () => void; next: () => void } | null = null;
 
+    /** Who is signed in, once the server says so; null for a visitor (also while it has not answered, or when it cannot be asked) */
+    let member: string | null = null;
+
     const show = (...content: (Node | string)[]): void => {
+        showWith(null, ...content);
+    };
+    /** `menu` is the app's menu, for a signed-in person on the page of the list (it goes beside the page, as in the app) */
+    const showWith = (menu: HTMLElement | null, ...content: (Node | string)[]): void => {
         dispose();
         dispose = () => undefined;
         navigate = null;
-        root.replaceChildren(h('div', { class: 'pub' }, ...content, createFold()));
+        root.classList.toggle('is-member', menu !== null);
+        root.replaceChildren(h('div', { class: 'pub' }, ...content, ...(menu === null ? [createFold()] : [])), ...(menu === null ? [] : [menu]));
         window.scrollTo(0, 0);
     };
 
@@ -175,42 +213,68 @@ export function startShared(root: HTMLElement, code: string): void {
             })), data.title).catch(() => undefined);
         };
         const body = h('div', { class: 'pub-list' });
-        // The ♪ of a song that has a link: the same button as in the app, YouTube's player in a sheet
+        // The ♪ of a song that has a link: the same button as in the app, YouTube's player in a window
         const listenSheet = createListenSheet();
+        // Under 600px the ♪ is not drawn: the "⋯" of the row is the way in, as in the app. It only exists for a song that has a link
+        const menuSheet = createSheet('Opciones del canto', undefined, { anchored: true });
         for (const group of bySection(rows)) {
-            body.append(h('h2', { class: 'pub-sec' }, group.part.name));
+            const list = h('ul', { class: 'items' });
             for (const row of group.rows) {
-                const key = keyOf(row.song, row.item.transpose, notation);
-                const text = [h('span', { class: 'pub-row__title' }, row.song.title),
-                    ...(row.song.author === '' ? [] : [h('small', {}, row.song.author)])];
+                const key = data.withLyrics ? keyOf(row.song, row.item.transpose, notation) : null;
+                const sub = [
+                    ...(row.song.author === '' ? [] : [row.song.author]),
+                    ...(key === null ? [] : [h('span', { class: 'item__key' }, h('span', { class: 'sr-only' }, 'Tono '), key)]),
+                ].flatMap((part, index) => (index === 0 ? [part] : [' · ', part]));
+                const lines = [h('span', { class: 'item__title' }, row.song.title), ...(sub.length === 0 ? [] : [h('span', { class: 'item__sub' }, ...sub)])];
+                // Touching a song opens it when its lyrics are shared; otherwise the row only says what is in the list
+                const open = data.withLyrics
+                    ? h('a', { class: 'item__open', href: paths.shared(code, row.n), 'data-link': true }, ...lines)
+                    : h('div', { class: 'item__open' }, ...lines);
+                const li = h('li', { class: 'item item--numbered' }, h('span', { class: 'item__n' }, String(row.n)), open);
                 const read = listenableOf({ listenUrl: row.song.listenUrl ?? '' });
-                const heard = read === null ? null : listenButton(read, row.song.title, () => listenSheet.open({ title: row.song.title, author: row.song.author, listenUrl: row.song.listenUrl ?? '' }), 'pub-row__listen');
-                const plain = h('div', { class: 'pub-row is-plain' },
-                    h('span', { class: 'pub-row__n' }, String(row.n)), h('span', { class: 'pub-row__text' }, ...text), ...(heard === null ? [] : [heard]));
-                const link = h('a', { class: 'pub-row', href: paths.shared(code, row.n), 'data-link': true },
-                    h('span', { class: 'pub-row__n' }, String(row.n)), h('span', { class: 'pub-row__text' }, ...text),
-                    ...(key === null ? [] : [h('span', { class: 'pub-row__key' }, key)]), icon('chevron-right', 20));
-                // A button cannot live inside a link: the row is a link and the ♪ sits beside it
-                body.append(!data.withLyrics ? plain : heard === null ? link : h('div', { class: 'pub-row-wrap' }, link, heard));
+                if (read !== null) {
+                    const song = { title: row.song.title, author: row.song.author, listenUrl: row.song.listenUrl ?? '' };
+                    li.append(listenButton(read, row.song.title, () => listenSheet.open(song)));
+                    const more = h('button', { type: 'button', class: 'item__more item__more--listen', 'aria-label': `Más opciones: ${row.song.title}` }, icon('more', 22));
+                    more.addEventListener('click', () => {
+                        menuSheet.body.replaceChildren(sheetHead(row.song.title, row.song.author), sheetList(listenAction(read, () => menuSheet.close(() => listenSheet.open(song)))));
+                        menuSheet.open(more);
+                    });
+                    li.append(more);
+                }
+                list.append(li);
             }
+            body.append(h('div', { class: 'slot' }, h('div', { class: 'slot__head' }, h('h3', {}, group.part.name)), list));
         }
         // Where the list comes from: the server, or the copy kept here; and that it can be read with no connection
         const note = fromCopy === null ? null : copyNote(fromCopy.offline, fromCopy.savedAt);
         const sub = `${countLabel(rows.length)} · Actualizado el ${updatedLabel(data.updatedAt)}`;
+        // "Cantar" where the list of the app has it: at the right of the row of the count
+        const sing = data.withLyrics && rows.length > 0
+            ? [h('a', { class: 'button button--primary', 'data-link': true, href: paths.shared(code, 1) }, icon('play', 16), 'Cantar')]
+            : [];
 
-        show(
-            header(),
+        showWith(
+            member === null ? null : memberMenu(member),
+            member === null ? header() : memberBar(),
             h('main', { class: 'pub-main', id: 'main' }, h('div', { class: 'pub-wrap' }, h('div', { class: 'pub-page' },
                 h('div', { class: 'pub-kick' }, h('span', {}, 'Listado compartido'), ...(data.withLyrics && rows.length > 0 ? [printMenu(print)] : [])),
                 h('h1', { class: 'pub-title' }, data.title),
-                h('p', { class: 'pub-sub' }, sub, ...(note === null ? [' · ', h('b', { class: 'pub-ok' }, 'Disponible sin conexión')] : [])),
+                h('div', { class: 'setlist-head__meta pub-meta' },
+                    h('p', { class: 'pub-sub' }, sub, ...(note === null ? [' · ', h('b', { class: 'pub-ok' }, 'Disponible sin conexión')] : [])), ...sing),
                 ...(note === null ? [] : [h('p', { class: 'pub-offline', role: 'status' }, icon('info', 16), h('span', {}, h('b', {}, note.lead), note.rest))]),
                 ...(data.withLyrics ? [] : [h('p', { class: 'pub-banner' }, icon('info', 20),
                     h('span', {}, 'Quien lo compartió eligió mostrar solo el orden, sin letras ni acordes.'))]),
-                ...(rows.length === 0 ? [h('p', { class: 'pub-sub' }, 'Este listado todavía no tiene cantos.')] : [body])))),
+                ...(rows.length === 0 ? [h('p', { class: 'pub-sub' }, 'Este listado todavía no tiene cantos.')] : [body]),
+                // A signed-in page has no folded foot (the menu is at the bottom): the notice about the words stays in sight
+                ...(member === null ? [] : [h('p', { class: 'pub-rights' }, RIGHTS)])))),
             listenSheet.element,
+            menuSheet.element,
         );
-        dispose = () => listenSheet.release();
+        dispose = () => {
+            listenSheet.release();
+            menuSheet.release();
+        };
     };
 
     const songPage = (data: SharedList, row: Row, rows: readonly Row[]): void => {
@@ -621,5 +685,13 @@ export function startShared(root: HTMLElement, code: string): void {
             navigate?.next();
         }
     });
+    // Somebody already signed in on this browser is dressed as the app (its bar and menu). It asks what the app asks on every start, nothing
+    // new; a visitor, no connection or a locked account all answer with an error, and the page stays the visitor's
+    api.me().then((me) => {
+        member = me.email;
+        if (list !== null && matchRoute(location.pathname).name === 'shared' && document.querySelector('.pub-page') !== null) {
+            render();
+        }
+    }).catch(() => undefined);
     load();
 }

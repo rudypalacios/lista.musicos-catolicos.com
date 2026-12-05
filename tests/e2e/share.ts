@@ -88,7 +88,7 @@ try {
     assert.equal(await visitor.getByText('Para uso personal. Las letras y los acordes pertenecen a sus autores.').first().isVisible(), true);
     await visitor.getByRole('button', { name: 'Ocultar el pie' }).click();
     await visitor.getByText('Derechos de autor').first().waitFor({ state: 'hidden' });
-    const rows = await visitor.locator('.pub-row').allTextContents();
+    const rows = await visitor.locator('.pub-page .item').allTextContents();
     assert.equal(rows.length, 2);
     assert.match(rows[0] ?? '', /Caminamos con alegría/);
     assert.match(rows[0] ?? '', /Re/, 'the key the list has it in');
@@ -96,6 +96,32 @@ try {
         assert.equal(await visitor.getByText(private_).count(), 0, private_);
     }
     pass('visitor: the list opens with no session, thin, with the foot folded away that opens and closes, the keys of the list and nothing personal');
+
+    // The bar: the mark at the left, the way in at the right. A song reads as in the app: title, then "author · key" on the next line, one height for every row
+    const barBoxes = await visitor.evaluate(() => {
+        const box = (selector: string): DOMRect => (document.querySelector(selector) as HTMLElement).getBoundingClientRect();
+
+        return { brand: box('.pub-brand').left, signIn: box('.pub-signin').left };
+    });
+    assert.ok(barBoxes.brand < barBoxes.signIn, '"Accede a tu cuenta" is at the right of the bar');
+    assert.equal(await visitor.locator('.pub-signin').getAttribute('href'), '/');
+    const subLine = await visitor.locator('.pub-page .item').first().locator('.item__sub').textContent();
+    assert.match(subLine ?? '', /Ana Pérez · .*Re/, 'the author and the key share a line, as in the app');
+    const heights = await visitor.locator('.pub-page .item').evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().height)));
+    assert.ok(heights.every((height) => height >= 72), `rows are at least 4.5rem high: ${heights.join(', ')}`);
+    assert.equal(await visitor.locator('.pub-page .button--primary').textContent(), 'Cantar', '"Cantar" is in the row of the count');
+    pass('visitor: "Accede a tu cuenta" at the right of the bar, author and key on one line, every row at least 4.5rem, "Cantar" beside the count');
+
+    // Signed in on this browser (the owner's context holds the session): the page is dressed as the app, Listados marked, with its way back
+    const member = await owner.context().newPage();
+    await member.goto(url);
+    await member.getByRole('heading', { name: TITLE }).waitFor();
+    await member.locator('nav.menu').waitFor();
+    assert.equal(await member.locator('.menu__entry[aria-current="page"]').textContent(), 'Listados');
+    assert.equal(await member.locator('.bar__back').getAttribute('href'), '/listados');
+    assert.equal(await member.locator('.pub-signin').count(), 0, 'no way in for who is already in');
+    await member.close();
+    pass('signed in: the same page wears the app\'s bar and menu, Listados marked, and "←" goes back to Listados');
 
     await visitor.getByText('Caminamos con alegría').first().click();
     await visitor.locator('.song-sheet').waitFor();
@@ -204,9 +230,17 @@ try {
     });
     await heardPage.goto(url);
     await heardPage.getByRole('heading', { name: TITLE }).waitFor();
-    assert.equal(await heardPage.locator('.pub-row__listen').count(), 1, 'a ♪ only in the song that has a link');
-    assert.equal(await heardPage.locator('.pub-row-wrap', { hasText: 'Caminamos con alegría' }).count(), 1);
+    assert.equal(await heardPage.locator('.item__listen').count(), 1, 'a ♪ only in the song that has a link');
+    assert.equal(await heardPage.locator('.item', { hasText: 'Caminamos con alegría' }).locator('.item__listen').count(), 1);
     assert.deepEqual(asked, [], 'nothing of YouTube before the touch');
+    // On a phone the ♪ is not drawn: the "⋯" of the row is the way in, and only the song that has a link has one
+    assert.equal(await heardPage.locator('.item__more--listen').count(), 1);
+    await heardPage.getByRole('button', { name: 'Más opciones: Caminamos con alegría' }).click();
+    await heardPage.getByRole('button', { name: /Escuchar el original/ }).waitFor();
+    await heardPage.keyboard.press('Escape');
+    // From 600px the ♪ is drawn instead and the "⋯" goes
+    await heardPage.setViewportSize({ width: 820, height: 1180 });
+    assert.equal(await heardPage.locator('.item__more--listen').isVisible(), false);
     await heardPage.getByRole('button', { name: 'Escuchar el original: Caminamos con alegría' }).click();
     await heardPage.locator('.song-player iframe').waitFor();
     assert.equal(await heardPage.locator('.song-player iframe').getAttribute('src'), 'https://www.youtube-nocookie.com/embed/Zk3mPq8vLw4?autoplay=1&playsinline=1&rel=0&start=75');
@@ -276,7 +310,7 @@ try {
     assert.equal(await owner.locator('.share__url').textContent(), url, 'the link does not change');
     await visitor.goto(url);
     await visitor.getByText('Quien lo compartió eligió mostrar solo el orden').waitFor();
-    assert.equal(await visitor.locator('a.pub-row').count(), 0, 'the rows are not links');
+    assert.equal(await visitor.locator('a.item__open').count(), 0, 'the rows are not links');
     await visitor.goto(`${url}/1`);
     await visitor.getByText('Quien lo compartió eligió mostrar solo el orden').waitFor();
     assert.equal(await visitor.locator('.song-sheet').count(), 0, 'the lyrics are not there even when the address of a song is asked');
