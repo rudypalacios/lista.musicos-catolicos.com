@@ -3,6 +3,8 @@
  * Notation uses the same key as the public site, so the habit carries over.
  */
 import type { Notation } from 'mc-chordpro/chordpro/chord';
+import type { Instrument } from './chords/fingering.ts';
+import { isInstrument, parseInstruments } from './chords/instruments.ts';
 import type { ColumnMode } from './fit.ts';
 
 const NOTATION = 'mc-notacion';
@@ -126,4 +128,27 @@ export function readKeepAwake(): boolean {
 
 export function saveKeepAwake(on: boolean): void {
     write(KEEP_AWAKE, on ? 'si' : 'no');
+}
+
+const INSTRUMENTS_KEY = 'lista:instrumentos';
+const INSTRUMENT_TAB = 'lista:instrumento-visto';
+
+/** The instruments whose chord diagrams the person wants (guitar until they choose) */
+export function readInstruments(): Instrument[] {
+    return parseInstruments(read(INSTRUMENTS_KEY));
+}
+
+export function saveInstruments(instruments: readonly Instrument[]): void {
+    write(INSTRUMENTS_KEY, JSON.stringify(instruments));
+}
+
+/** The tab of the chord sheet seen last, on this device: the sheet opens on it again */
+export function readInstrumentTab(): Instrument | null {
+    const value = read(INSTRUMENT_TAB);
+
+    return isInstrument(value) ? value : null;
+}
+
+export function saveInstrumentTab(instrument: Instrument): void {
+    write(INSTRUMENT_TAB, instrument);
 }

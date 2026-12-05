@@ -1,6 +1,7 @@
 import { transpose, type Notation } from 'mc-chordpro/chordpro/chord';
 import { parse, songKey } from 'mc-chordpro/chordpro/parser';
 import { sheetHtml } from 'mc-chordpro/chordpro/sheet';
+import { createChordSheet, type ChordSheet } from './chord-diagram.ts';
 import type { Song } from '../data/types.ts';
 import { authorLine, h, setSheet } from '../dom.ts';
 import { icon } from '../icons.ts';
@@ -84,6 +85,32 @@ export function createReader(song: Song, options: ReaderOptions): Reader {
     const sheet = h('div', { class: 'song-sheet', ...(ids ? { id: 'song-sheet' } : {}) });
     setSheet(sheet, sheetHtml(sheetData));
     const chords = Array.from(sheet.querySelectorAll<HTMLElement>('.ch[data-chord]'));
+    // Touching a chord shows how it is played (made on the first touch: a song nobody touches pays nothing for it)
+    let chordSheet: ChordSheet | null = null;
+    const showChord = (chord: HTMLElement): void => {
+        if (chordSheet === null) {
+            chordSheet = createChordSheet();
+            document.body.append(chordSheet.element);
+        }
+        chordSheet.show(transpose(chord.dataset['chord'] ?? '', t, 'english'), notation, chord);
+    };
+    for (const chord of chords) {
+        chord.setAttribute('role', 'button');
+        chord.tabIndex = 0;
+    }
+    sheet.addEventListener('click', (event) => {
+        const chord = (event.target as HTMLElement).closest<HTMLElement>('.ch[data-chord]');
+        if (chord !== null) {
+            showChord(chord);
+        }
+    });
+    sheet.addEventListener('keydown', (event) => {
+        const chord = (event.target as HTMLElement).closest<HTMLElement>('.ch[data-chord]');
+        if (chord !== null && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            showChord(chord);
+        }
+    });
 
     const keyChip = h('span', { class: 'chip' });
     const head = h('header', { class: 'song-head' });
@@ -162,6 +189,7 @@ export function createReader(song: Song, options: ReaderOptions): Reader {
     const update = (): void => {
         for (const chord of chords) {
             chord.textContent = transpose(chord.dataset['chord'] ?? '', t, notation);
+            chord.setAttribute('aria-label', `Cómo se toca ${chord.textContent}`);
         }
         if (original !== null) {
             const current = transpose(original, t, notation);
@@ -274,6 +302,7 @@ export function createReader(song: Song, options: ReaderOptions): Reader {
         stage,
         dispose: () => {
             stopPinch();
+            chordSheet?.dispose();
             observer.disconnect();
             cancelAnimationFrame(frame);
         },

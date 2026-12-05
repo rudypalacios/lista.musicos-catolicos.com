@@ -123,3 +123,14 @@ describe('the fingerings', () => {
         assert.equal(diagramsOf('Cxyz', ['guitar', 'piano']), null);
     });
 });
+
+describe('the instruments a person turns on', () => {
+    it('keeps the valid ones in the order of the list, and falls back to the guitar', async () => {
+        const { parseInstruments } = await import('../src/chords/instruments.ts');
+        assert.deepEqual(parseInstruments(null), ['guitar']);
+        assert.deepEqual(parseInstruments('not json'), ['guitar']);
+        assert.deepEqual(parseInstruments('[]'), ['guitar']);
+        assert.deepEqual(parseInstruments('["banjo","piano","lute","piano"]'), ['piano', 'banjo']);
+        assert.deepEqual(parseInstruments('{"a":1}'), ['guitar']);
+    });
+});
