@@ -138,14 +138,13 @@ try {
     await visitor.getByRole('button', { name: /Volver al tono del listado/ }).click();
     assert.equal(await chord.textContent(), 'Re');
     await visitor.getByRole('button', { name: 'Letra más grande' }).click();
-    await visitor.getByRole('button', { name: 'Imprimir' }).click();
-    await visitor.getByRole('button', { name: /Con acordes/ }).waitFor();
-    await visitor.getByRole('button', { name: /Solo letra/ }).waitFor();
+    await visitor.getByRole('button', { name: 'Imprimir con acordes' }).waitFor();
+    await visitor.getByRole('button', { name: 'Imprimir solo la letra' }).waitFor();
+    // The tools are a sheet like the app's: they close with Escape (and with the handle pulled down, covered by tests/e2e/sheets.ts)
+    assert.equal(await visitor.locator('.sheet-layer .sheet__grab').count() > 0, true, 'the sheet has its handle');
     await visitor.keyboard.press('Escape');
-    await visitor.getByRole('button', { name: /Con acordes/ }).waitFor({ state: 'hidden' });
-    await visitor.getByRole('button', { name: 'Plegar las herramientas' }).click();
     await visitor.getByRole('button', { name: 'Subir medio tono' }).waitFor({ state: 'hidden' });
-    pass('visitor: a song opens in the list\'s key with the tools folded under the bar; the key moves and comes back, the lyrics grow, printing offers its two sheets');
+    pass('visitor: a song opens in the list\'s key with the tools in a sheet; the key moves and comes back, the lyrics grow, printing offers its two sheets');
 
     // The bar folds to a strip (title, key, position) while the lyrics scroll down and comes back on scroll up or a tap, as when singing a list
     await visitor.evaluate(() => {
@@ -176,8 +175,7 @@ try {
     await visitor.getByRole('button', { name: 'Herramientas' }).click();
     const chordsSwitch = visitor.getByRole('switch', { name: 'Acordes' });
     assert.equal(await chordsSwitch.getAttribute('aria-checked'), 'true', 'the chords are shown unless the visitor says no');
-    assert.equal(await visitor.locator('.pub-tools > *:last-child').getAttribute('class'), 'pub-tools__tab', 'the fold tab stays last');
-    assert.equal(await visitor.locator('.pub-tools > *:nth-last-child(2)').getAttribute('role'), 'switch', 'the switch is the last row of the tools');
+    assert.equal(await visitor.locator('.sheet-list > li:last-child [role="switch"]').count(), 1, 'the switch is the last row of the tools');
     await chordsSwitch.click();
     assert.equal(await chordsSwitch.getAttribute('aria-checked'), 'false');
     assert.equal(await visitor.locator('.song-sheet .ch').first().isVisible(), false, 'no chord is drawn');
@@ -189,7 +187,7 @@ try {
     await visitor.getByRole('button', { name: 'Herramientas' }).click();
     await visitor.getByRole('switch', { name: 'Acordes' }).click();
     assert.equal(await visitor.locator('.song-sheet .ch').first().textContent(), 'Re', 'on again: the chords are back in the list\'s key');
-    await visitor.getByRole('button', { name: 'Plegar las herramientas' }).click();
+    await visitor.keyboard.press('Escape');
     pass('visitor: the "Acordes" switch at the end of the tools hides and shows the chords, it is remembered on the device, and the key control goes with them');
 
     await visitor.reload();
@@ -197,7 +195,7 @@ try {
     assert.equal(await visitor.locator('.song-sheet .ch').first().textContent(), 'Re', 'what the visitor changed was only theirs, for now');
     // The bar is the singing one: the section above "Song", the position that opens the songs of the list, and "⋯" for the tools
     assert.equal(await visitor.locator('.pub-bar__text small').textContent(), 'Canto de entrada');
-    assert.equal(await visitor.locator('.perform__more').getAttribute('aria-label'), 'Herramientas');
+    assert.equal(await visitor.locator('.pub-bar__tools').getAttribute('aria-label'), 'Herramientas');
     await visitor.getByRole('button', { name: /Ir a otro canto/ }).click();
     await visitor.getByRole('dialog', { name: 'Cantos del listado' }).getByText('Pan de vida').waitFor();
     assert.equal(await visitor.locator('.perform__song-choice[aria-current="true"]').count(), 1, 'the song being read is marked');
@@ -246,18 +244,28 @@ try {
     assert.equal(await heardPage.locator('.song-player iframe').getAttribute('src'), 'https://www.youtube-nocookie.com/embed/Zk3mPq8vLw4?autoplay=1&playsinline=1&rel=0&start=75');
     await heardPage.getByRole('button', { name: 'Cerrar el reproductor' }).click();
     await heardPage.locator('.song-player iframe').waitFor({ state: 'detached' });
-    // On the page of the song: in the tools, for the song that has a link; the other song has none
+    // On the page of the song, as in singing a list: from 600px a ♪ in the bar (this window is 820px), under it a row of the tools sheet; the other song has neither
     await heardPage.getByText('Caminamos con alegría').first().click();
     await heardPage.locator('.song-sheet').waitFor();
+    await heardPage.getByRole('button', { name: 'Escuchar el original' }).click();
+    await heardPage.locator('.song-player iframe').waitFor();
+    await heardPage.getByRole('button', { name: 'Cerrar el reproductor' }).click();
+    await heardPage.locator('.song-player iframe').waitFor({ state: 'detached' });
     await heardPage.getByRole('button', { name: 'Herramientas' }).click();
-    await heardPage.locator('.pub-tools__listen').click();
+    assert.equal(await heardPage.getByRole('button', { name: /Escuchar el original/ }).count(), 1, 'from 600px the option is not repeated in the sheet: the ♪ is the way in');
+    await heardPage.keyboard.press('Escape');
+    await heardPage.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await heardPage.locator('.perform__listen').isVisible(), false, 'under 600px the ♪ is not drawn');
+    await heardPage.getByRole('button', { name: 'Herramientas' }).click();
+    await heardPage.getByRole('button', { name: /Escuchar el original/ }).click();
     await heardPage.locator('.song-player iframe').waitFor();
     await heardPage.getByRole('button', { name: 'Cerrar el reproductor' }).click();
     await heardPage.locator('.song-player iframe').waitFor({ state: 'detached' });
     await heardPage.goto(`${url}/2`);
     await heardPage.locator('.song-sheet').waitFor();
+    assert.equal(await heardPage.locator('.perform__listen').count(), 0, 'a song with no link has no ♪');
     await heardPage.getByRole('button', { name: 'Herramientas' }).click();
-    assert.equal(await heardPage.locator('.pub-tools__listen').isVisible(), false, 'a song with no link has no option');
+    assert.equal(await heardPage.getByRole('button', { name: /Escuchar el original/ }).count(), 0, 'a song with no link has no option');
     assert.deepEqual(heardViolations, [], 'the player breaks no rule of the policy');
     pass('visitor: a song with a link carries it with no switch: a ♪ in the list and an option in the tools, YouTube loads only on the touch, a song with none has nothing');
 
