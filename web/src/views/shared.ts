@@ -253,6 +253,10 @@ export function startShared(root: HTMLElement, code: string): void {
         const sing = data.withLyrics && rows.length > 0
             ? [h('a', { class: 'button button--primary', 'data-link': true, href: paths.shared(code, 1) }, icon('play', 16), 'Cantar')]
             : [];
+        // "Importar" takes the list into the person's own account (or this device): it leaves for the app, which loads on its own like the member's menu
+        const importIn = rows.length > 0
+            ? [h('a', { class: 'button', href: paths.importShared(code) }, icon('download', 16), 'Importar')]
+            : [];
 
         showWith(
             member === null ? null : memberMenu(member),
@@ -261,7 +265,7 @@ export function startShared(root: HTMLElement, code: string): void {
                 h('div', { class: 'pub-kick' }, h('span', {}, 'Listado compartido'), ...(data.withLyrics && rows.length > 0 ? [printMenu(print)] : [])),
                 h('h1', { class: 'pub-title' }, data.title),
                 h('div', { class: 'setlist-head__meta pub-meta' },
-                    h('p', { class: 'pub-sub' }, sub, ...(note === null ? [' · ', h('b', { class: 'pub-ok' }, 'Disponible sin conexión')] : [])), ...sing),
+                    h('p', { class: 'pub-sub' }, sub, ...(note === null ? [' · ', h('b', { class: 'pub-ok' }, 'Disponible sin conexión')] : [])), ...sing, ...importIn),
                 ...(note === null ? [] : [h('p', { class: 'pub-offline', role: 'status' }, icon('info', 16), h('span', {}, h('b', {}, note.lead), note.rest))]),
                 ...(data.withLyrics ? [] : [h('p', { class: 'pub-banner' }, icon('info', 20),
                     h('span', {}, 'Quien lo compartió eligió mostrar solo el orden, sin letras ni acordes.'))]),

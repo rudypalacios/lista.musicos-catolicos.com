@@ -10,7 +10,7 @@ import { h } from '../dom.ts';
  */
 
 /** The day this text was last revised */
-export const PRIVACY_UPDATED = '28 de noviembre de 2026';
+export const PRIVACY_UPDATED = '4 de diciembre de 2026';
 
 /** Where people write about their data */
 export const PRIVACY_EMAIL = 'contacto@musicos-catolicos.com';
@@ -58,7 +58,7 @@ export const PRIVACY_SECTIONS: readonly Section[] = [
     {
         id: 'compartir',
         title: 'Compartir con un enlace',
-        blocks: [{ p: 'Quien tenga el enlace de un listado o un canto que compartes lo ve, sin cuenta y solo para leer: título, orden, tono y, si tú lo eliges, la letra y los acordes; nunca tu correo ni tus notas. Puedes dejar de compartir cuando quieras y el enlace deja de funcionar. Esa persona no recibe cookies ni analítica, y su dispositivo guarda una copia para leerlo sin conexión. Las letras son de sus autores: compártelas solo si tienes permiso.' }],
+        blocks: [{ p: 'Quien tenga el enlace de un listado o un canto que compartes lo ve, sin cuenta y solo para leer: título, orden, tono y, si tú lo eliges, la letra y los acordes; nunca tu correo ni tus notas. Puedes dejar de compartir cuando quieras y el enlace deja de funcionar. Esa persona no recibe cookies ni analítica, y su dispositivo guarda una copia para leerlo sin conexión. Quien abre un enlace puede importarlo: se guarda una copia en su cuenta (o en su dispositivo, si no tiene cuenta) como cualquier canto o listado suyo, y desde ahí es suyo; lo que cambie no afecta al original y nosotros no registramos que lo importó. Las letras son de sus autores: compártelas solo si tienes permiso.' }],
     },
     {
         id: 'servidor',

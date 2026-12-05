@@ -206,6 +206,29 @@ describe('Setlists', () => {
             assert.equal(writes, 0);
         });
 
+        it('makes a list from items already worked out, keeping their keys and divided pages, in one write', async () => {
+            const items: SetlistItem[] = [
+                { id: 'a', part: 'entrada', songId: 's1', transpose: 2, fixed: true, withNext: 'b', note: '' },
+                { id: 'b', part: 'entrada', songId: 's2', transpose: 0, note: '' },
+            ];
+            const list = await lists.createFromItems({ title: 'Misa de Pascua', eventDate: null }, massSections(), items);
+
+            assert.equal(list.title, 'Misa de Pascua');
+            assert.equal(list.eventDate, null);
+            assert.deepEqual(list.items, items);
+            assert.equal(writes, 1);
+            assert.deepEqual((await store.pending('setlists')).map((record) => record.id), [list.id]);
+        });
+
+        it('refuses too many items or one in a section the list lacks, and stores nothing', async () => {
+            const item = (part: string): SetlistItem => ({ id: 'x', part, songId: 's1', transpose: 0, note: '' });
+
+            await assert.rejects(lists.createFromItems({}, massSections(), [item('nope')]), ValidationError);
+            await assert.rejects(lists.createFromItems({}, massSections(), Array.from({ length: LIMITS.items + 1 }, () => item('entrada'))), /hasta 80 cantos/);
+            assert.deepEqual(await store.pending('setlists'), []);
+            assert.equal(writes, 0);
+        });
+
         it('is the same as create when there are no songs', async () => {
             const list = await lists.createWithSongs({}, massSections(), []);
 
