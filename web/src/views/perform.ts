@@ -33,6 +33,16 @@ const EXIT_DISTANCE = 0.35;
 let slideFrom: 'next' | 'previous' | null = null;
 
 /** The section of the list an item belongs to, by name */
+/**
+ * While singing, the ♪ of the bar is the way in at every width: the option of the "⋯" sheet is not repeated (CSS `.listen-in-bar`, which
+ * only singing uses: the song's page and the rows of a list still have it on a phone).
+ */
+function markListenInBar(option: HTMLElement): HTMLElement {
+    option.classList.add('listen-in-bar');
+
+    return option;
+}
+
 function sectionName(setlist: Setlist, item: SetlistItem): string {
     return partName(setlist, item.part) ?? 'Otra sección';
 }
@@ -146,7 +156,8 @@ export async function performView(app: App, navigate: Navigate, setlist: Setlist
     const moreButton = h('button', { type: 'button', class: 'perform__more', 'aria-label': 'Más herramientas' }, icon('more', 22));
     // On a wide screen the key's − / + rides in the bar, before the position button; the selected song's goes in
     const toneSlot = h('div', { class: 'perform__tone' });
-    // Also on a wide screen only (there is room): the ♪ of the selected song, if it has a link to hear the original, beside its key
+    // The ♪ of the selected song, if it has a link to hear the original: beside its key from 600px, and on a phone in the place of the dot
+    // and the key (the owner asked on 2026-12-06: the title gets the room and the bar says where the original is)
     const listenSheet = createListenSheet();
     const listenSlot = h('div', { class: 'perform__listen-slot' });
     const full = h('div', { class: 'perform__full' }, back, heading, toneSlot, listenSlot, jumpButton, moreButton);
@@ -194,6 +205,8 @@ export async function performView(app: App, navigate: Navigate, setlist: Setlist
         const song = pane.song;
         const read = song === undefined ? null : listenableOf(song);
         listenSlot.replaceChildren(...(song === undefined || read === null ? [] : [listenButton(read, '', () => listenSheet.open(song), 'perform__more perform__listen')]));
+        // Under 600px the ♪ takes the key's place (CSS `.has-listen`); a song with no link keeps "• Key"
+        barKey.classList.toggle('has-listen', read !== null);
         dock.replaceChildren(pane.dock);
         dock.hidden = !pane.changed();
         for (const [index, other] of panes.entries()) {
@@ -416,7 +429,7 @@ export async function performView(app: App, navigate: Navigate, setlist: Setlist
         };
         const heard = listenableOf(song);
         toolsSheet.body.replaceChildren(h('h3', {}, 'Tono'), tone.element, h('h3', {}, 'Letra'), reader.toolbar, spaced(sheetList(
-            ...(heard === null ? [] : [listenAction(heard, () => toolsSheet.close(() => listenSheet.open(song)))]),
+            ...(heard === null ? [] : [markListenInBar(listenAction(heard, () => toolsSheet.close(() => listenSheet.open(song))))]),
             divide,
             edit,
             sheetAction('printer', 'Imprimir con acordes', () => print('chords')),
