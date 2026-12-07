@@ -2601,6 +2601,9 @@ body {
 
 .perform .stage {
     overscroll-behavior-x: none;
+    /* Scrolling the lyrics must not carry on into the page: on iPad Safari that collapses the browser's bar, the
+       viewport grows (`100dvh` of #app), the stage changes size and the lyrics are fitted again while they move */
+    overscroll-behavior-y: contain;
 }
 
 /* Two fingers on the lyrics change their size (`pinch.ts`), not the page's zoom */
