@@ -35,7 +35,7 @@ export const SETTING_ENTRIES: readonly SettingEntry[] = [
     { id: 'instrumentos', section: 'instrumentos', label: 'Diagramas en estos instrumentos', keywords: 'guitarra ukelele piano mandolina banjo instrumento' },
     { id: 'encendida', section: 'pantalla', label: 'Mantener la pantalla encendida', keywords: 'apagar dormir bloqueo cantar leer' },
     { id: 'ajustar', section: 'pantalla', label: 'Ajustar la letra a la pantalla', keywords: 'tamano zoom ajuste caber' },
-    { id: 'columnas', section: 'pantalla', label: 'Columnas en pantallas anchas', keywords: 'columna una dos tableta ancha automatico' },
+    { id: 'columnas', section: 'pantalla', label: 'Columnas', keywords: 'columna una dos tableta ancha automatico' },
     { id: 'instalar', section: 'ayuda', label: 'Cómo instalar la app', keywords: 'ipad telefono celular inicio pantalla de inicio sin conexion' },
     { id: 'privacidad', section: 'ayuda', label: 'Cómo se usan tus datos', keywords: 'privacidad datos correo cuenta' },
 ];

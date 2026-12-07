@@ -89,13 +89,16 @@ export function isWide(stage: HTMLElement): boolean {
 
 /**
  * Fits `content` (the song, in a stage with a fixed size) by setting `--lyric-size` on it.
- * With `columns` "auto": tries one column; if it fits but only small (see `preferTwoColumns`) and
- * the stage is wide, two columns when they make the letters clearly bigger; if the minimum size
- * does not fit in one column, two columns; if that does not fit either, a single column at the
- * minimum, which scrolls. "one" never uses two columns; "two" tries them first (a narrow stage has no room
- * for them and stays in one).
  *
- * @returns the layout it settled on and the size it chose
+ * What each mode of `columns` means (the owner, 2026-12-07), on any device:
+ * - "one": a single column; if the minimum size does not fit, it scrolls.
+ * - "two": always two columns, phone included; the letters are fitted to them, and only if the minimum size does
+ *   not fit does it scroll (still in two columns).
+ * - "auto": the screen decides. A narrow stage (a phone) gets one column. A wide one tries one column first; if it
+ *   fits but only small (see `preferTwoColumns`) or does not fit, two columns; and if two do not fit either, it
+ *   scrolls in two. Making the letters bigger afterwards (A+) never changes this choice: it only scrolls.
+ *
+ * @returns the layout it settled on and the size it chose. `scroll` keeps `is-columns` when two columns were the choice.
  */
 export function fitToStage(
     stage: HTMLElement,
@@ -123,11 +126,13 @@ export function fitToStage(
         });
     };
     const wide = isWide(stage);
+    // "two" is two on a phone too; "auto" only has room for them on a wide stage
+    const twoAllowed = columns === 'two' || (columns === 'auto' && wide);
 
-    if (columns !== 'two' || !wide) {
+    if (columns !== 'two') {
         const single = attempt(false);
         if (single.fits) {
-            if (columns === 'auto' && wide && single.size < COMFORTABLE_SIZE) {
+            if (twoAllowed && single.size < COMFORTABLE_SIZE) {
                 const double = attempt(true);
                 if (preferTwoColumns(single, double)) {
                     apply(double.size);
@@ -143,7 +148,7 @@ export function fitToStage(
             return { layout: 'one-column', size: single.size };
         }
     }
-    if (columns !== 'one' && wide) {
+    if (twoAllowed) {
         const double = attempt(true);
         if (double.fits) {
             apply(double.size);
@@ -151,6 +156,11 @@ export function fitToStage(
 
             return { layout: 'two-columns', size: double.size };
         }
+        // Not even the minimum fits two columns: they stay two and scroll (the columns are balanced, see styles.css)
+        content.classList.add('is-columns', 'is-scroll');
+        apply(limits.min);
+
+        return { layout: 'scroll', size: limits.min };
     }
 
     content.classList.remove('is-columns');
