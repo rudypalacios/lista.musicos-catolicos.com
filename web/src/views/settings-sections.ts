@@ -178,7 +178,7 @@ function pantalla(context: SectionContext): HTMLElement[] {
         saveFit(on);
         saved(context, false);
     });
-    const columns = segmented<ColumnMode>('columnas', 'Columnas en pantallas anchas', readColumns(), [
+    const columns = segmented<ColumnMode>('columnas', 'Columnas', readColumns(), [
         { value: 'auto', label: 'Auto' },
         { value: 'one', label: 'Una' },
         { value: 'two', label: 'Dos' },
@@ -189,7 +189,7 @@ function pantalla(context: SectionContext): HTMLElement[] {
 
     return [
         group('account', context, awake.row),
-        group('device', context, fit.row, columns, h('p', { class: 'muted' }, 'Automático: las columnas que necesite el canto.')),
+        group('device', context, fit.row, columns, h('p', { class: 'muted' }, 'Automático: una columna en el teléfono y dos en una pantalla ancha, según lo que el canto necesite. Dos o Una las fuerzan en cualquier dispositivo.')),
     ];
 }
 

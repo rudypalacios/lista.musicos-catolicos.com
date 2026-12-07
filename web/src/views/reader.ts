@@ -5,7 +5,7 @@ import { createChordSheet, type ChordSheet } from './chord-diagram.ts';
 import type { Song } from '../data/types.ts';
 import { authorLine, h, setSheet } from '../dom.ts';
 import { icon } from '../icons.ts';
-import { clearFit, DEFAULT_LIMITS, fitToStage, isWide, type ColumnMode } from '../fit.ts';
+import { clearFit, DEFAULT_LIMITS, fitToStage, type ColumnMode } from '../fit.ts';
 import { watchPinch } from '../pinch.ts';
 import { readColumns, readDiagrams, readFit, readLyricSize, readNotation, saveColumns, saveFit, saveLyricSize, saveNotation } from '../prefs.ts';
 
@@ -165,8 +165,6 @@ export function createReader(song: Song, options: ReaderOptions): Reader {
     );
 
     const refit = (): void => {
-        const wide = isWide(stage);
-        columnsButton.hidden = !wide;
         if (fit) {
             const { layout, size: fitted } = fitToStage(stage, content, DEFAULT_LIMITS, columns);
             content.style.removeProperty('--lyric-step');
@@ -181,7 +179,7 @@ export function createReader(song: Song, options: ReaderOptions): Reader {
             clearFit(content);
             stage.classList.add('is-scroll-stage');
             content.style.setProperty('--lyric-step', String(size));
-            if (columns === 'two' && wide) {
+            if (columns === 'two') {
                 // Balanced columns that scroll: there is no fixed height to fill them against
                 content.classList.add('is-columns', 'is-scroll');
             }
