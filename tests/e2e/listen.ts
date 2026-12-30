@@ -398,14 +398,20 @@ try {
     await settle(phone);
     pass('another site is a link that opens apart (a ♪ with room); a song with no link has no option');
 
-    // Singing: the option is in the sheet of the "⋯", and the player floats over the lyrics
+    // Singing on a phone: the ♪ is in the bar in the place of the dot and the key (the owner, 2026-12-06), the "⋯" sheet does not repeat the
+    // option, and the player floats over the lyrics
     await phone.getByRole('link', { name: 'Cantar' }).first().click();
     await phone.locator('.perform').waitFor();
+    const phoneNote = phone.locator('.perform__listen');
+    await phoneNote.waitFor();
+    assert.equal(await phone.locator('.perform__full .perform__song-key').isVisible(), false, 'the ♪ takes the key\'s place in the bar of a phone');
+    assert.equal(await phone.locator('.perform__chrome').evaluate((bar) => bar.scrollWidth <= bar.clientWidth + 1), true, 'the bar fits with the ♪');
     await phone.getByRole('button', { name: 'Más herramientas' }).click();
-    const singOption = phone.getByRole('button', { name: 'Escuchar el original' });
-    await singOption.waitFor();
-    assert.match(await singOption.innerText(), /YouTube Music · arranca en 1:15/);
-    await singOption.click();
+    await phone.getByRole('button', { name: 'Imprimir con acordes' }).waitFor();
+    assert.equal(await phone.locator('.sheet-action', { hasText: 'Escuchar el original' }).isVisible(), false, 'the sheet does not repeat the ♪');
+    await phone.keyboard.press('Escape');
+    await settle(phone);
+    await phoneNote.click();
     await phone.locator('.song-player iframe').waitFor();
     const lyricsBefore = await phone.locator('.perform .stage').first().boundingBox();
     assert.equal(await phone.locator('.perform .song-player').evaluate((element) => getComputedStyle(element).position), 'fixed', 'it floats over the lyrics and takes no room from them');
@@ -418,10 +424,9 @@ try {
     await settle(phone);
     assert.equal(await phone.locator('.song-player iframe').count(), 0);
     assert.equal(await phone.locator('.perform .song-sheet').first().isVisible(), true, 'the lyrics are there again');
-    pass('while singing the option is in the sheet of the "⋯", and the player floats over the lyrics, which stay in reach, until its cross');
+    pass('while singing on a phone the ♪ is in the bar in the key\'s place, the sheet does not repeat it, and the player floats over the lyrics until its cross');
 
-    // On a wide screen the singing bar has room: the same ♪, beside the key; under 600px it is not there (the option stays in the sheet)
-    assert.equal(await phone.locator('.perform__listen').isVisible(), false, 'no ♪ in the bar of a phone');
+    // On a wide screen the singing bar has room: the same ♪, beside the key, as before
     await phone.setViewportSize({ width: 1280, height: 800 });
     await settle(phone);
     const barNote = phone.locator('.perform__listen');

@@ -3222,8 +3222,18 @@ body {
     }
 }
 
-/* The ♪ of the song in the singing bar: from 600px (room), beside its key; under it the option is in the "⋯" sheet */
+/*
+ * The ♪ of the song in the singing bar, when it has a link to hear the original: from 600px beside its key, and under 600px (a phone) in the
+ * place of the dot and the key ("Title ♪ 2/12": the owner asked on 2026-12-06 from his own screenshot); the key is still in the "⋯" sheet
+ * and in the dock when it is only for today. A song with no link keeps "Title • Key". The option of the "⋯" sheet is not repeated
+ * (`.listen-in-bar`, below).
+ */
 .perform__listen-slot {
+    display: flex;
+    flex: none;
+}
+
+.perform__listen-slot:empty {
     display: none;
 }
 
@@ -3231,11 +3241,15 @@ body {
     color: var(--accent);
 }
 
-@media (min-width: 600px) {
-    .perform__listen-slot {
-        display: flex;
-        flex: none;
+@media (max-width: 599px) {
+    .perform__song-key.has-listen {
+        display: none;
     }
+}
+
+/* While singing the ♪ is in the bar at every width, so the sheet does not have the option (a song's page and a list's rows still do on a phone) */
+.sheet-list > li:has(> .listen-in-bar) {
+    display: none;
 }
 
 /* A tag ("Borrador") that sits among the flex items of its line */
