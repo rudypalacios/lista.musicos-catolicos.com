@@ -152,11 +152,20 @@ try {
     await page.getByRole('button', { name: /Columnas: auto/ }).waitFor();
     pass('the reader has a columns button (auto → 2 → 1) on a wide screen');
     await page.keyboard.press('Escape');
+    // On a phone the button is there too: "Dos" forces two columns on any device (the owner, 2026-12-07)
     await page.setViewportSize({ width: 390, height: 844 });
+    await settled(page);
+    assert.equal(await has(page, '.viewer-content.is-columns'), false, 'auto keeps one column on a phone');
     await openSongMenu(page);
-    await page.getByRole('button', { name: /Columnas:/ }).waitFor({ state: 'hidden' });
+    await page.getByRole('button', { name: /Columnas: auto/ }).click();
+    await page.getByRole('button', { name: /Columnas: 2/ }).waitFor();
+    await settled(page);
+    assert.equal(await has(page, '.viewer-content.is-columns'), true, 'two columns on a phone when asked for');
+    await page.getByRole('button', { name: /Columnas: 2/ }).click();
+    await page.getByRole('button', { name: /Columnas: 1/ }).click();
+    await page.getByRole('button', { name: /Columnas: auto/ }).waitFor();
     await page.keyboard.press('Escape');
-    pass('and not on a phone, where two columns do not fit');
+    pass('on a phone: auto is one column, "Dos" forces two');
     await page.setViewportSize({ width: 1280, height: 800 });
 
     // Auto: a song that fits in one column only at small letters goes in two when they get clearly bigger

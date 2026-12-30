@@ -856,10 +856,26 @@ ul.notes {
     break-after: avoid;
 }
 
+/* What passes from one column to the next is always a whole line, words and chords together (the owner, 2026-12-07:
+   iPad Safari cut a wrapped line in two, "…ganas de" / "vivir."), and a section's label stays with its first line */
+.viewer-content.is-columns .song-sheet .line {
+    break-inside: avoid;
+}
+
+.viewer-content.is-columns .song-section__label {
+    break-after: avoid;
+}
+
 .viewer-content.is-scroll {
     height: auto;
     /* The last line must not sit on the edge of the screen (or under the gesture bar) */
     padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Two columns that scroll (the song is longer than the screen): with no fixed height `auto` would fill the first
+   column with everything and leave the second empty (Chromium; Safari balances them), so they are shared evenly */
+.viewer-content.is-columns.is-scroll {
+    column-fill: balance;
 }
 
 @media (min-width: 900px) {
@@ -2585,6 +2601,9 @@ body {
 
 .perform .stage {
     overscroll-behavior-x: none;
+    /* Scrolling the lyrics must not carry on into the page: on iPad Safari that collapses the browser's bar, the
+       viewport grows (`100dvh` of #app), the stage changes size and the lyrics are fitted again while they move */
+    overscroll-behavior-y: contain;
 }
 
 /* Two fingers on the lyrics change their size (`pinch.ts`), not the page's zoom */
@@ -2642,7 +2661,7 @@ body {
         break-inside: avoid;
     }
 
-    .viewer-content.is-scroll {
+    .viewer-content.is-scroll:not(.is-columns) {
         max-width: 48em;
         margin-inline: auto;
     }
