@@ -1050,9 +1050,17 @@ try {
     await page.getByRole('link', { name: 'Agregar canto a Canto de entrada' }).click();
     await page.locator('.tag-filter').waitFor();
     const entradaChip = page.locator('.tag-filter button', { hasText: 'Entrada' });
-    assert.equal(await entradaChip.getAttribute('aria-pressed'), 'true', 'the section\'s tag is on');
+    const allChip = page.locator('.tag-filter button', { hasText: 'Mostrar todos' });
+    // Every song at first (the owner asked on 2026-12-30), the section's tag one touch away
+    assert.equal(await allChip.getAttribute('aria-pressed'), 'true', '"Mostrar todos" is on at the start');
+    assert.equal(await entradaChip.getAttribute('aria-pressed'), 'false', 'the section\'s tag is off at the start');
+    assert.ok((await page.locator('button.lrow__pick').count()) > 1, 'every song at the start');
+    const taggedRow = page.locator('button.lrow__pick', { hasText: 'Etiquetado a mano' });
+    assert.deepEqual(await taggedRow.locator('.lrow__tag').allTextContents(), ['Entrada'], 'the row shows the song\'s tags');
+    assert.equal(await taggedRow.locator('.lrow__tag.is-section').count(), 1, 'the section\'s tag is marked');
+    await entradaChip.click();
     assert.equal(await page.locator('button.lrow__pick').count(), 1, 'only the songs with the tag');
-    await page.locator('.tag-filter button', { hasText: 'Mostrar todos' }).click();
+    await allChip.click();
     assert.ok((await page.locator('button.lrow__pick').count()) > 1, '"Mostrar todos" shows every song');
     await page.getByLabel('Buscar cantos').fill('zzzz');
     await page.getByText('Ningún canto coincide con la búsqueda.').waitFor();
@@ -1082,7 +1090,7 @@ try {
     await page.getByLabel('Buscar cantos').fill('cuaresma');
     await page.getByRole('link', { name: 'Etiquetado a mano' }).waitFor();
     await openSection(page, 'Listados');
-    pass('tags: no filter until a song has the tag, one touch tags the song picked, "Mostrar todos" and the search; the editor adds and removes them (the one still being typed is kept) and the search finds a song by its tag');
+    pass('tags: no filter until a song has the tag, one touch tags the song picked, every song at the start with its tags, the section\'s tag as a filter, and the search; the editor adds and removes them (the one still being typed is kept) and the search finds a song by its tag');
 
     // ----- "Etiquetarlos como «Salida»": what the lists already say about the songs used in a section -----
     for (const title of ['Sin etiqueta uno', 'Sin etiqueta dos']) {

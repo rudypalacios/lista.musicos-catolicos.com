@@ -2,7 +2,7 @@ import type { App } from '../app.ts';
 import { parse, songKey } from 'mc-chordpro/chordpro/parser';
 import { transpose } from 'mc-chordpro/chordpro/chord';
 import { partName } from '../data/setlists.ts';
-import { hasTag, tagOf, untaggedUses, withTag } from '../data/tags.ts';
+import { hasTag, sameTag, tagOf, tagsFirst, untaggedUses, withTag } from '../data/tags.ts';
 import { LIMITS, type PartDef, type Setlist, type Song } from '../data/types.ts';
 import { draftTag, h, link, setSheet, snippetBlock } from '../dom.ts';
 import { sheetHtml } from 'mc-chordpro/chordpro/sheet';
@@ -18,13 +18,14 @@ import type { Navigate, View } from './types.ts';
 const WARNING_TIME = 5000;
 
 /**
- * Picking a song of the library for one section of a list. The songs that carry the section's tag come first, on their
- * own, with "Mostrar todos" always at hand (and no filter at all while no song carries it). Picking one that does not
- * carry it offers to tag it. Choosing one adds it at the end of
- * that section and goes back to the list, where it can be moved or put in another key.
+ * Picking a song of the library for one section of a list. Every song is shown at first (the owner asked on
+ * 2026-12-30); the section's tag is a filter one touch away (and absent while no song carries it). Picking one that
+ * does not carry it offers to tag it. Choosing one adds it at the end of that section and goes back to the list,
+ * where it can be moved or put in another key.
  *
- * Each row shows the first lines of the song (the lines where the search matched, when it was found
- * through its lyrics) and an eye that opens the whole song to read before adding it.
+ * Each row shows the song's tags (the section's first, marked) and "Borrador" for a draft, the first lines of the song
+ * (the lines where the search matched, when it was found through its lyrics) and an eye that opens the whole song to
+ * read before adding it.
  */
 export function addView(app: App, navigate: Navigate, setlist: Setlist, part: PartDef): View {
     const search = h('input', {
@@ -37,7 +38,7 @@ export function addView(app: App, navigate: Navigate, setlist: Setlist, part: Pa
     const count = h('p', { class: 'songs__count', 'aria-live': 'polite' });
     /** The tag this section asks of a song ("Entrada"), and whether the list of songs is cut to the ones that carry it */
     const tag = tagOf(part);
-    let filtering = true;
+    let filtering = false;
     const filter = h('div', { class: 'tag-filter', role: 'group', 'aria-label': 'Qué cantos mostrar', hidden: true });
     /** What the lists already say: songs used in this section that lack its tag, with the one touch that tags them */
     const offer = h('div', { class: 'tag-offer', hidden: true });
@@ -156,7 +157,7 @@ export function addView(app: App, navigate: Navigate, setlist: Setlist, part: Pa
         );
     };
 
-    /** The two ways to see the songs: the ones with the section's tag, or all of them (only once some song has the tag) */
+    /** The two ways to see the songs: all of them (first, and on at the start) or the ones with the section's tag (only once some song has it) */
     const drawFilter = (taggedCount: number): void => {
         filter.hidden = taggedCount === 0;
         if (taggedCount === 0) {
@@ -172,8 +173,8 @@ export function addView(app: App, navigate: Navigate, setlist: Setlist, part: Pa
             return button;
         };
         filter.replaceChildren(
-            choice(tag, taggedCount, filtering, true),
             choice('Mostrar todos', songs.length, !filtering, false),
+            choice(tag, taggedCount, filtering, true),
         );
     };
 
@@ -195,9 +196,14 @@ export function addView(app: App, navigate: Navigate, setlist: Setlist, part: Pa
             ...(placed.get(song.id)?.has(part.name) === true ? [h('span', { class: 'lrow__here' }, 'Ya está aquí')] : []),
         ].flatMap((piece, index) => (index === 0 ? [piece] : [' · ', piece]));
         const snippet = songSnippet(song, search.value);
+        // There is room in the picker for what the song is for; the section's own tag first, in the blue of the filter
+        const tags = song.tags.length === 0 ? [] : [h('span', { class: 'lrow__tags' },
+            h('span', { class: 'sr-only' }, 'Etiquetas: '),
+            ...tagsFirst(song.tags, tag).map((name) => h('span', { class: sameTag(name, tag) ? 'lrow__tag is-section' : 'lrow__tag' }, name)))];
         const button = h('button', { type: 'button', class: 'lrow__link lrow__pick', 'data-song': song.id },
             h('span', { class: 'lrow__title' }, song.title),
             ...(detail.length === 0 ? [] : [h('span', { class: 'lrow__detail' }, ...detail)]),
+            ...tags,
             ...(snippet.length > 0 ? [snippetBlock(snippet)] : []));
         button.addEventListener('click', () => {
             button.disabled = true;
