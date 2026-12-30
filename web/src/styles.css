@@ -5726,13 +5726,39 @@ a.button.google-button {
     }
 }
 
+/* A shared list's sections are the app's: the page reads at 1.0625rem, a band and its rows are drawn at the size of the list screen */
+.pub .slot {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size: 1rem;
+}
+
+.pub-list {
+    margin-top: 0.5rem;
+}
+
+/* A wide screen: the sections in two columns, read in the order of the Mass, as inside a list of the app */
+@media (min-width: 1000px) {
+    .pub-page:has(> .pub-list) {
+        max-width: 72rem;
+    }
+
+    .pub-list {
+        column-count: 2;
+        column-gap: 3rem;
+    }
+
+    .pub-list .slot {
+        break-inside: avoid;
+    }
+}
+
 /* ===== One row of songs, the same everywhere (the owner asked on 2026-12-05) ===== */
 .song-list .lrow,
 .song-list .lrow__link {
     min-height: var(--song-row);
 }
 
-/* The number of a song in a shared list: the list is read in order, so it says where each stands (Cantos and a list of the app have none) */
+/* The number of a song in a list (inside a list of the app and in a shared one): a list is read in order, so it says where each stands (the owner asked on 2026-12-30; Cantos, which has no order, has none) */
 .item__n {
     flex: none;
     width: 1.6rem;
