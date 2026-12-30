@@ -449,9 +449,9 @@ Next, in this order (design agreed with the owner):
       4. [x] **Tags and the filter of the picker** (`songs.tags`, migration `0011`; `data/tags.ts`, `views/tag-field.ts`, `views/add.ts`; no locked row): a song has up to 8 free
          tags of up to 30 characters (compared without accents or capitals), edited **below the lyrics, optional** (`Etiquetas`: chips that go away when touched, Enter or a comma adds one,
          and the ones in use plus the Mass's offered to touch); a section asks for a tag (`tagOf`: the Mass's short one by its id, "Entrada" for "Canto de entrada", else its name);
-         the picker of a section shows the songs with it first, with "Mostrar todos" always at hand, and **no filter while no song carries the tag**; picking a song without it offers "Etiquetar
-         «Entrada»" in the toast; a song written from the picker starts with the section's tag; the search reads the tags like the title. Tags are not drawn in the rows (a song looks the same
-         wherever it is listed). **Left for the owner to decide:** the one-time button "Etiquetar con lo que ya usas" (mockup in the plan's page; not built). **Owner's check:** `DEPLOY.md`
+         the picker of a section shows **every song at first, with the section's tag as a filter one touch away** (the owner asked on 2026-12-30; it showed the tagged songs first until then), and **no filter while no song carries the tag**; picking a song without it offers "Etiquetar
+         «Entrada»" in the toast; a song written from the picker starts with the section's tag; the search reads the tags like the title. Tags are drawn only in the rows of the picker, the section's first and in blue (the owner asked on 2026-12-30;
+         elsewhere a song looks the same wherever it is listed). **Left for the owner to decide:** the one-time button "Etiquetar con lo que ya usas" (mockup in the plan's page; not built). **Owner's check:** `DEPLOY.md`
          "Fases 4 y 5", item 41.
       5. [x] **Tag when importing** (`views/import.ts`; no locked row, no migration): the part a header names ("ENTRADA: …") is the song's tag (the Mass's short one, "Entrada"), said in its row
          ("Etiqueta: Entrada", or "Sin etiqueta" when the importer found no part) and saved with the song; the open row has the same tag field as the song editor (below the lyrics) to change

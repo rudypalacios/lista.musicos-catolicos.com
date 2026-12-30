@@ -46,6 +46,14 @@ export function tagOf(part: Pick<PartDef, 'id' | 'name'>): string {
     return massTag(part.id) ?? part.name;
 }
 
+/**
+ * A song's tags to show in the picker of a section: the section's own tag first (it is the one that says the song fits
+ * there), the rest as the person wrote them.
+ */
+export function tagsFirst(tags: readonly string[], first: string): string[] {
+    return [...tags.filter((tag) => sameTag(tag, first)), ...tags.filter((tag) => !sameTag(tag, first))];
+}
+
 /** The songs that carry the tag, in the order given */
 export function withTag(songs: readonly Song[], tag: string): Song[] {
     return songs.filter((song) => hasTag(song, tag));

@@ -2569,6 +2569,29 @@ button.lrow__pick {
     color: var(--changed);
 }
 
+/* The tags of a song in the picker (the owner asked on 2026-12-30): small and quiet, the section's own in the blue of the filter */
+.lrow__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.2rem;
+}
+
+.lrow__tag {
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    line-height: 1.4rem;
+    color: var(--muted);
+    background: var(--surface-2);
+}
+
+.lrow__tag.is-section {
+    color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 600;
+}
+
 button.lrow__more,
 a.lrow__more {
     flex: none;

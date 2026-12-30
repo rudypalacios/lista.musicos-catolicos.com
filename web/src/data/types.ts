@@ -11,7 +11,7 @@ export interface Song {
     readonly body: string;
     /**
      * What the song is for ("Entrada", "Cuaresma", "Rosario"…): free text, at most `LIMITS.tags`, none by default.
-     * The picker of a section filters by the tag of that section (`tagOf`, `data/tags.ts`).
+     * The picker of a section shows them and can filter by the tag of that section (`tagOf`, `data/tags.ts`).
      */
     readonly tags: readonly string[];
     /** "Mi tono": the key the person sings it in, in semitones from the written one (−11…11; 0 is the same as none) */
