@@ -7,7 +7,9 @@ import { icon } from '../icons.ts';
 import { printSong } from '../print/jobs.ts';
 import type { PrintVersion } from 'mc-chordpro/print/layout';
 import { barFoldPoint, nextFold, type FoldState } from '../fold.ts';
-import { readKeepAwake } from '../prefs.ts';
+import { readKeepAwake, readNotation } from '../prefs.ts';
+import { parse, songKey } from 'mc-chordpro/chordpro/parser';
+import { transpose } from 'mc-chordpro/chordpro/chord';
 import { todayKeys } from '../today-keys.ts';
 import { showToast } from '../toast.ts';
 import { paths } from '../router.ts';
@@ -43,6 +45,21 @@ function markListenInBar(option: HTMLElement): HTMLElement {
     return option;
 }
 
+/**
+ * "(Re)" beside the key when it is not the song's own, as in the rows of the list (the owner asked on 2026-12-30): the key on
+ * screen alone does not say the song was moved. Empty when it is the song's own key or the song has none.
+ */
+function originalText(pane: Pick<Pane, 'original' | 'shiftNow'>): string {
+    return pane.original !== null && pane.shiftNow() !== 0 ? `(${pane.original})` : '';
+}
+
+/** Fills the quiet "(Re)" after a key, hidden when there is nothing to say */
+function showOriginal(element: HTMLElement, pane: Pick<Pane, 'original' | 'shiftNow'>): void {
+    const text = originalText(pane);
+    element.replaceChildren(...(text === '' ? [] : [h('span', { class: 'sr-only' }, 'Tono original '), text]));
+    element.hidden = text === '';
+}
+
 function sectionName(setlist: Setlist, item: SetlistItem): string {
     return partName(setlist, item.part) ?? 'Otra sección';
 }
@@ -69,6 +86,8 @@ interface Pane {
     shiftNow: () => number;
     /** The key on screen, in the notation shown (null when the song has none) */
     key: string | null;
+    /** The song's own key, in the notation shown (null when the song has none) */
+    original: string | null;
     /** Draws what shows the key again: the band, the dock */
     mark: () => void;
 }
@@ -149,8 +168,9 @@ export async function performView(app: App, navigate: Navigate, setlist: Setlist
     const barName = h('span', { class: 'perform__song-name' });
     const barKey = h('span', { class: 'perform__song-key' });
     barKey.hidden = true;
+    const barOriginal = h('span', { class: 'perform__original', hidden: true });
     const barTag = h('span', { class: 'perform__tag' });
-    const heading = h('span', { class: 'perform__title' }, barSection, h('strong', { class: 'perform__song' }, barName, barKey, barTag));
+    const heading = h('span', { class: 'perform__title' }, barSection, h('strong', { class: 'perform__song' }, barName, barKey, barOriginal, barTag));
     const countText = h('span', { class: 'perform__count' });
     const jumpButton = h('button', { type: 'button', class: 'perform__jump' }, countText, icon('chevron-down', 16));
     const moreButton = h('button', { type: 'button', class: 'perform__more', 'aria-label': 'Más herramientas' }, icon('more', 22));
@@ -163,9 +183,10 @@ export async function performView(app: App, navigate: Navigate, setlist: Setlist
     const full = h('div', { class: 'perform__full' }, back, heading, toneSlot, listenSlot, jumpButton, moreButton);
     const stripName = h('strong', {});
     const stripKey = h('span', { class: 'perform__strip-key' });
+    const stripOriginal = h('span', { class: 'perform__original', hidden: true });
     const stripTag = h('span', { class: 'perform__tag' });
     const stripCount = h('span', { class: 'perform__strip-count' });
-    const strip = h('button', { type: 'button', class: 'perform__strip', 'aria-label': 'Mostrar la barra' }, stripName, stripKey, stripTag, stripCount);
+    const strip = h('button', { type: 'button', class: 'perform__strip', 'aria-label': 'Mostrar la barra' }, stripName, stripKey, stripOriginal, stripTag, stripCount);
     strip.inert = true;
     const progress = h('div', { class: 'perform__progress', 'aria-hidden': 'true' });
     const error = h('p', { class: 'error', role: 'alert' });
@@ -188,10 +209,12 @@ export async function performView(app: App, navigate: Navigate, setlist: Setlist
         barKey.textContent = pane.key ?? '';
         barKey.hidden = pane.key === null;
         barKey.classList.toggle('is-today', pane.changed());
+        showOriginal(barOriginal, pane);
         barTag.replaceChildren(...(pane.song === undefined ? [] : draftTag(pane.song)));
         stripName.textContent = title;
         stripKey.textContent = pane.key ?? '';
         stripKey.classList.toggle('is-today', pane.changed());
+        showOriginal(stripOriginal, pane);
         stripTag.replaceChildren(...(pane.song === undefined ? [] : draftTag(pane.song)));
         const where = positionText(order, page);
         countText.textContent = where;
@@ -207,6 +230,7 @@ export async function performView(app: App, navigate: Navigate, setlist: Setlist
         listenSlot.replaceChildren(...(song === undefined || read === null ? [] : [listenButton(read, '', () => listenSheet.open(song), 'perform__more perform__listen')]));
         // Under 600px the ♪ takes the key's place (CSS `.has-listen`); a song with no link keeps "• Key"
         barKey.classList.toggle('has-listen', read !== null);
+        barOriginal.classList.toggle('has-listen', read !== null);
         dock.replaceChildren(pane.dock);
         dock.hidden = !pane.changed();
         for (const [index, other] of panes.entries()) {
@@ -222,14 +246,15 @@ export async function performView(app: App, navigate: Navigate, setlist: Setlist
         const dockBody = h('div', { class: 'perform__dock-body' });
         const pane: Pane = {
             item, song, position: positionOf(item), element, stage: element, dock: dockBody,
-            changed: () => false, shiftNow: () => item.transpose, key: null, mark: () => undefined,
+            changed: () => false, shiftNow: () => item.transpose, key: null, original: null, mark: () => undefined,
         };
         // The band: only a divided page has one; the section small, then the song and its key, in one line
         const bandKey = h('span', { class: 'perform__band-key' });
         bandKey.hidden = true;
+        const bandOriginal = h('span', { class: 'perform__original', hidden: true });
         const band = h('div', { class: 'perform__band' },
             h('small', {}, sectionName(setlist, item)),
-            h('strong', {}, song?.title ?? 'Canto eliminado'), bandKey, ...(song === undefined ? [] : draftTag(song)));
+            h('strong', {}, song?.title ?? 'Canto eliminado'), bandKey, bandOriginal, ...(song === undefined ? [] : draftTag(song)));
         if (song === undefined) {
             pane.stage = h(
                 'div',
@@ -250,6 +275,8 @@ export async function performView(app: App, navigate: Navigate, setlist: Setlist
             today = null;
         }
         const dockKey = h('span', { class: 'perform__dock-key' });
+        /** The song's own key as written (English), read once: the notation is applied when it is shown */
+        const ownKey = songKey(parse(song.body));
         const reader: Reader = createReader(song, {
             songHead: false,
             keyPill: false,
@@ -266,6 +293,7 @@ export async function performView(app: App, navigate: Navigate, setlist: Setlist
             },
             onKey: (key) => {
                 pane.key = key;
+                pane.original = ownKey === null ? null : transpose(ownKey, 0, readNotation());
                 bandKey.textContent = key ?? '';
                 bandKey.hidden = key === null;
                 dockKey.textContent = key ?? '';
@@ -280,6 +308,7 @@ export async function performView(app: App, navigate: Navigate, setlist: Setlist
         pane.shiftNow = () => reader.shift();
         pane.mark = () => {
             bandKey.classList.toggle('is-today', pane.changed());
+            showOriginal(bandOriginal, pane);
             dockKey.classList.toggle('is-today', pane.changed());
             if (panes[focus] === pane) {
                 paint();

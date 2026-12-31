@@ -3283,8 +3283,17 @@ body {
     color: var(--accent);
 }
 
+/* "(Re)" after the key when it is not the song's own: quiet grey, as in the rows of the list (the owner asked on 2026-12-30) */
+.perform__original {
+    flex: none;
+    margin-left: 0.3rem;
+    color: var(--muted);
+    font-weight: 400;
+}
+
 @media (max-width: 599px) {
-    .perform__song-key.has-listen {
+    .perform__song-key.has-listen,
+    .perform__original.has-listen {
         display: none;
     }
 }
