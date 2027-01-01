@@ -348,7 +348,12 @@ export async function setlistView(app: App, navigate: Navigate, initial: Setlist
 
     const row = (item: SetlistItem): HTMLElement => {
         const song = songs.get(item.songId);
-        const li = h('li', { class: song === undefined ? 'item is-gone' : 'item' });
+        // The place in the list (the one singing names, and the shared list shows): it says where each song stands, across sections
+        const place = positionInList(setlist, item.id);
+        const li = h('li', { class: [song === undefined ? 'item is-gone' : 'item', ...(place > 0 ? ['item--numbered'] : [])].join(' ') });
+        if (place > 0) {
+            li.append(h('span', { class: 'item__n', 'aria-hidden': 'true' }, String(place)));
+        }
         const name = song?.title ?? 'Canto eliminado';
         const lines: HTMLElement[] = [h('span', { class: 'item__title' }, name)];
         if (song !== undefined) {

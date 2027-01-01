@@ -284,9 +284,11 @@ try {
     assert.equal(await heardPage.getByRole('button', { name: /Escuchar el original/ }).count(), 1, 'from 600px the option is not repeated in the sheet: the ♪ is the way in');
     await heardPage.keyboard.press('Escape');
     await heardPage.setViewportSize({ width: 390, height: 844 });
-    assert.equal(await heardPage.locator('.perform__listen').isVisible(), false, 'under 600px the ♪ is not drawn');
+    assert.equal(await heardPage.locator('.perform__listen').isVisible(), true, 'as when singing, the ♪ is in the bar on a phone too');
     await heardPage.getByRole('button', { name: 'Herramientas' }).click();
-    await heardPage.getByRole('button', { name: /Escuchar el original/ }).click();
+    assert.equal(await heardPage.locator('.sheet-list').getByRole('button', { name: /Escuchar el original/ }).isVisible(), false, 'and the sheet does not repeat it');
+    await heardPage.keyboard.press('Escape');
+    await heardPage.locator('.perform__listen').click();
     await heardPage.locator('.song-player iframe').waitFor();
     await heardPage.getByRole('button', { name: 'Cerrar el reproductor' }).click();
     await heardPage.locator('.song-player iframe').waitFor({ state: 'detached' });

@@ -46,6 +46,13 @@ const EXIT_DISTANCE = 0.45;
 const MARK = '<svg width="22" height="22" viewBox="0 0 28 28" fill="none" stroke-width="2" aria-hidden="true" focusable="false">'
     + '<circle cx="14" cy="14" r="12"/><path d="M14 6.5v15M9.5 11h9"/></svg>';
 
+/** The ♪ of the bar is the way in at every width, as when singing: the sheet does not repeat the option (CSS `.listen-in-bar`) */
+function inBar(option: HTMLElement): HTMLElement {
+    option.classList.add('listen-in-bar');
+
+    return option;
+}
+
 function external(href: string, ...children: (Node | string)[]): HTMLAnchorElement {
     return h('a', { href, target: '_blank', rel: 'noopener' }, ...children);
 }
@@ -347,6 +354,7 @@ export function startShared(root: HTMLElement, code: string): void {
             const name = reader.keyName(reader.shift());
             const changed = !same(reader.shift(), listKey);
             const heard = listenableOf(selected().song);
+            barKey.classList.toggle('has-listen', heard !== null);
             listenSlot.replaceChildren(...(heard === null ? [] : [listenButton(heard, '', () => listenSheet.open(selected().song), 'perform__more perform__listen')]));
             stripKey.textContent = chordsShown ? name ?? '' : '';
             stripKey.classList.toggle('is-changed', changed);
@@ -453,7 +461,7 @@ export function startShared(root: HTMLElement, code: string): void {
                 h('h3', {}, 'Tono'), sheetStep.element,
                 h('h3', {}, 'Letra'), h('div', { class: 'pub-tools__lyrics' }, sizeSlot, displaySlot),
                 spaced(sheetList(
-                    ...(heard === null ? [] : [listenAction(heard, () => toolsSheet.close(() => listenSheet.open(song)))]),
+                    ...(heard === null ? [] : [inBar(listenAction(heard, () => toolsSheet.close(() => listenSheet.open(song))))]),
                     sheetAction('printer', 'Imprimir con acordes', () => {
                         print('chords');
                         toolsSheet.close();
