@@ -5129,7 +5129,8 @@ button.button.pub-print__more {
     font-weight: 700;
 }
 
-.pub-strip__key.is-changed {
+.pub-strip__key.is-changed,
+.pub-strip__key.is-moved {
     color: var(--warn);
 }
 
