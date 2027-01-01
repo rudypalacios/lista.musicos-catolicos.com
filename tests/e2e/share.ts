@@ -160,7 +160,7 @@ try {
 
     await visitor.getByText('Caminamos con alegría').first().click();
     await visitor.locator('.song-sheet').waitFor();
-    assert.equal(await visitor.locator('.pub-bar__text b').textContent(), 'Caminamos con alegría');
+    assert.equal(await visitor.locator('.perform__song-name').textContent(), 'Caminamos con alegría');
     assert.match(visitor.url(), /\/c\/[0-9a-f]{32}\/1$/);
     assert.equal(await visitor.locator('.pub-head').count(), 0, 'a song has no header of the site: the screen is the lyrics');
     const chord = visitor.locator('.song-sheet .ch').first();
@@ -185,7 +185,7 @@ try {
     await visitor.evaluate(() => {
         (document.querySelector('.viewer-content') as HTMLElement).style.minHeight = '3000px';
     });
-    const chrome = visitor.locator('.pub-chrome');
+    const chrome = visitor.locator('.perform__chrome');
     const heightOf = async (): Promise<number> => (await chrome.boundingBox())?.height ?? 0;
     const scrollStage = async (top: number): Promise<void> => {
         await visitor.evaluate((value) => {
@@ -197,11 +197,11 @@ try {
     await scrollStage(400);
     assert.ok((await chrome.getAttribute('class'))?.includes('is-folded'), 'scrolling down folds the bar');
     assert.ok(await heightOf() < unfolded, 'the folded bar is thinner');
-    assert.match((await visitor.locator('.pub-strip').textContent()) ?? '', /Caminamos con alegría.*Re.*1\/2/, 'the strip says the song, its key and the position');
+    assert.match((await visitor.locator('.perform__strip').textContent()) ?? '', /Caminamos con alegría.*Re.*1\/2/, 'the strip says the song, its key and the position');
     await scrollStage(100);
     assert.equal((await chrome.getAttribute('class'))?.includes('is-folded'), false, 'scrolling up brings the bar back');
     await scrollStage(400);
-    await visitor.locator('.pub-strip').click();
+    await visitor.locator('.perform__strip').click();
     assert.equal((await chrome.getAttribute('class'))?.includes('is-folded'), false, 'a tap on the strip brings the bar back');
     await scrollStage(0);
     pass('visitor: the bar folds to a strip while the lyrics scroll down and unfolds on scroll up or a tap');
@@ -229,18 +229,18 @@ try {
     await visitor.locator('.song-sheet').waitFor();
     assert.equal(await visitor.locator('.song-sheet .ch').first().textContent(), 'Re', 'what the visitor changed was only theirs, for now');
     // The bar is the singing one: the section above "Song", the position that opens the songs of the list, and "⋯" for the tools
-    assert.equal(await visitor.locator('.pub-bar__text small').textContent(), 'Canto de entrada');
-    assert.equal(await visitor.locator('.pub-bar__tools').getAttribute('aria-label'), 'Herramientas');
+    assert.equal(await visitor.locator('.perform__part').textContent(), 'Canto de entrada');
+    assert.equal(await visitor.locator('.perform__full').getByRole('button', { name: 'Herramientas' }).count(), 1, '"⋯" is the tools');
     await visitor.getByRole('button', { name: /Ir a otro canto/ }).click();
     await visitor.getByRole('dialog', { name: 'Cantos del listado' }).getByText('Pan de vida').waitFor();
     assert.equal(await visitor.locator('.perform__song-choice[aria-current="true"]').count(), 1, 'the song being read is marked');
     await visitor.getByRole('dialog', { name: 'Cantos del listado' }).getByText('Pan de vida').click();
-    await visitor.locator('.pub-bar__text b', { hasText: 'Pan de vida' }).waitFor();
-    assert.equal(await visitor.locator('.pub-bar__text b').textContent(), 'Pan de vida');
+    await visitor.locator('.perform__song-name', { hasText: 'Pan de vida' }).waitFor();
+    assert.equal(await visitor.locator('.perform__song-name').textContent(), 'Pan de vida');
     await visitor.keyboard.press('ArrowLeft');
-    await visitor.locator('.pub-bar__text b', { hasText: 'Caminamos con alegría' }).waitFor();
+    await visitor.locator('.perform__song-name', { hasText: 'Caminamos con alegría' }).waitFor();
     await visitor.goBack();
-    await visitor.locator('.pub-bar__text b', { hasText: 'Pan de vida' }).waitFor();
+    await visitor.locator('.perform__song-name', { hasText: 'Pan de vida' }).waitFor();
     pass('visitor: the addresses are real: reload and back work, ‹ › and the arrow keys change the song');
 
     assert.deepEqual([...hosts], [new URL(server.base).host], 'the page asked for nothing from another origin');
@@ -319,14 +319,14 @@ try {
         await finger('touchMove', x, 404);
     }
     await finger('touchEnd', 0, 0);
-    await phone.locator('.pub-bar__text b', { hasText: 'Pan de vida' }).waitFor();
+    await phone.locator('.perform__song-name', { hasText: 'Pan de vida' }).waitFor();
     assert.match(phone.url(), /\/2$/);
     await finger('touchStart', 80, 400);
     for (const x of [120, 160, 200, 240, 280]) {
         await finger('touchMove', x, 396);
     }
     await finger('touchEnd', 0, 0);
-    await phone.locator('.pub-bar__text b', { hasText: 'Caminamos con alegría' }).waitFor();
+    await phone.locator('.perform__song-name', { hasText: 'Caminamos con alegría' }).waitFor();
     pass('visitor: swiping the song to the left brings the next one and to the right the one before, as when singing a list');
 
     const installed = await browser.newContext({ viewport: { width: 390, height: 800 } });
@@ -410,8 +410,8 @@ try {
 
     await visitor.goto(songUrl);
     await visitor.locator('.song-sheet').waitFor();
-    assert.equal(await visitor.locator('.pub-bar__text b').textContent(), 'Caminamos con alegría');
-    assert.equal(await visitor.locator('.pub-bar__text small').textContent(), 'Ana Pérez');
+    assert.equal(await visitor.locator('.perform__song-name').textContent(), 'Caminamos con alegría');
+    assert.equal(await visitor.locator('.perform__part').textContent(), 'Ana Pérez');
     assert.equal(await visitor.getByRole('button', { name: /Ir a otro canto/ }).count(), 0, 'one song has no other songs to go to');
     assert.equal(await visitor.locator('a[aria-label^="Volver al listado"]').count(), 0, 'and no list to go back to');
     assert.equal(await visitor.locator('.song-sheet .ch').first().textContent(), 'Do', 'in the song\'s own key');

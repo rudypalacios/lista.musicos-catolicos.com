@@ -9,14 +9,13 @@ import { printPlans } from '../print/print.ts';
 import { matchRoute, paths } from '../router.ts';
 import { asSong, bySection, copyNote, countLabel, keyOf, readingOrder, updatedLabel, type Row, type SharedList } from '../shared-model.ts';
 import { openCopies } from '../shared-store.ts';
-import { barFoldPoint, nextFold, type FoldState } from '../fold.ts';
-import { dragOffset, isSwipe, swipeAxis, type Axis } from '../swipe.ts';
 import type { Song } from '../data/types.ts';
-import { pageIndexOf, pagesOf, positionText, squaresLayout } from '../data/pages.ts';
+import { pageIndexOf, pagesOf, positionText } from '../data/pages.ts';
 import { createReader, type Reader } from './reader.ts';
 import { createSheet, dismissSheetOnBack, sheetAction, sheetHead, sheetList, spaced } from './sheet.ts';
 import { MENU_ENTRIES } from './header.ts';
 import { createListenSheet, listenableOf, listenAction, listenButton } from './listen.ts';
+import { createSinging, type Singing, type SingingSquare } from './singing.ts';
 
 /**
  * A list (or one song) somebody shared, as a visitor reads it: no account, no menu, nothing to edit or save. It is the same app (the same
@@ -313,22 +312,17 @@ export function startShared(root: HTMLElement, code: string): void {
     };
 
     const songPage = (data: SharedList, row: Row, rows: readonly Row[]): void => {
-        // A page is one song, or two the owner divided: each in its square, and the tools speak of the selected one
+        // A page is one song, or two the owner divided: each in its square, and the tools speak of the selected one. The screen is the
+        // one of singing a list (`singing.ts`): only its tools, its − key + and where the songs come from are the visitor's
         const items = rows.map((entry) => entry.item);
         const pages = pagesOf(items);
         const pageIndex = Math.max(0, pageIndexOf(pages, row.item.id));
         const pageItems = pages[pageIndex] ?? [row.item];
         const pageRows = pageItems.map((item) => rows.find((entry) => entry.item.id === item.id) as Row);
-        const divided = pageRows.length === 2;
-        let focus = Math.max(0, pageRows.findIndex((entry) => entry.n === row.n));
         // "Acordes": the visitor's own choice, kept on this device like the size and the notation. With no chords there is no key to move.
         let chordsShown = readChords();
         const chordsSwitch = h('button', { type: 'button', class: 'pub-tools__switch', role: 'switch', 'aria-checked': String(chordsShown) },
             h('span', {}, 'Acordes'), h('span', { class: chordsShown ? 'switch is-on' : 'switch', 'aria-hidden': 'true' }));
-        const stripKey = h('span', { class: 'pub-strip__key' });
-        const stripOriginal = h('span', { class: 'perform__original', hidden: true });
-        const barKey = h('span', { class: 'perform__song-key' });
-        const barOriginal = h('span', { class: 'perform__original', hidden: true });
         // "− key +" as the app draws it. Two of them: one in the bar (from 900px) and one in the tools sheet (always); both do the same
         const steps = [0, 1].map(() => {
             const down = h('button', { type: 'button', 'aria-label': 'Bajar medio tono' }, icon('minus', 20));
@@ -340,84 +334,41 @@ export function startShared(root: HTMLElement, code: string): void {
         const [barStep, sheetStep] = steps as [typeof steps[number], typeof steps[number]];
         // A link to one song has no list to go back to and no neighbours: just the song, its author and the tools
         const single = data.kind === 'song';
-        const barPart = h('small', {});
-        const barTitle = h('b', {});
-        const stripTitle = h('strong', {});
-        const countText = h('span', {});
-        const stripCount = h('span', { class: 'pub-strip__count' });
 
-        // "Escuchar el original": the ♪ in the bar from 600px (the player is a window the visitor drags), and under 600px a row of the tools sheet
-        const listenSheet = createListenSheet();
-        const listenSlot = h('div', { class: 'perform__listen-slot' });
-
-        /** One song on the screen: its square, its reader and the key the list has it in */
-        interface Square { row: Row; song: Song; listKey: number; reader: Reader; element: HTMLElement }
+        /** One song on the screen: its reader and the key the list has it in */
+        interface Square { row: Row; song: Song; listKey: number; reader: Reader }
+        /** The screen, once it exists: the readers call back while they are being made */
+        let screen: Singing | undefined;
         const squares: Square[] = [];
-        const selected = (): Square => squares[focus] as Square;
-        const paint = (): void => {
-            // The readers call back while they are being made
+        const selected = (): Square => squares[screen?.focus() ?? 0] as Square;
+        /** The − key + of the visitor: amber, and a way back (touching the key), once moved off the list's key */
+        const paintSteps = (): void => {
             if (squares.length < pageRows.length) {
                 return;
             }
-            const { reader, listKey, row: current } = selected();
+            const { reader, listKey } = selected();
             const name = reader.keyName(reader.shift());
             const changed = !same(reader.shift(), listKey);
-            const heard = listenableOf(selected().song);
-            barKey.classList.toggle('has-listen', heard !== null);
-            listenSlot.replaceChildren(...(heard === null ? [] : [listenButton(heard, '', () => listenSheet.open(selected().song), 'perform__more perform__listen')]));
-            // Amber when the key on screen is not the song's own (the list's or the visitor's), with the song's own in grey after it, as the
-            // app does while singing (the owner asked on 2027-01-01). The − key + below still marks a move off the list's key
-            const moved = !same(reader.shift(), 0);
-            const own = chordsShown && name !== null && moved ? reader.keyName(0) : null;
-            for (const original of [stripOriginal, barOriginal]) {
-                original.replaceChildren(...(own === null ? [] : [h('span', { class: 'sr-only' }, 'Tono original '), `(${own})`]));
-                original.hidden = own === null;
-            }
-            barOriginal.classList.toggle('has-listen', heard !== null);
-            stripKey.textContent = chordsShown ? name ?? '' : '';
-            stripKey.classList.toggle('is-changed', moved);
-            barKey.textContent = chordsShown ? name ?? '' : '';
-            barKey.hidden = barKey.textContent === '';
-            barKey.classList.toggle('is-moved', moved);
-            // A song with no chords has no key to move. Moved off the list's key: amber and a way back (touching the key), so it is
-            // clear the chords are not the list's
             for (const step of steps) {
                 step.element.hidden = name === null || !chordsShown;
                 step.element.classList.toggle('is-changed', changed);
                 step.key.textContent = name ?? '';
                 step.key.setAttribute('aria-label', changed ? `Tono ${name ?? ''}. Volver al tono del listado` : `Tono ${name ?? ''}`);
             }
-            barPart.textContent = single ? (current.song.author === '' ? 'Canto compartido' : current.song.author) : current.part.name;
-            barPart.className = single ? '' : 'is-part';
-            barTitle.textContent = current.song.title;
-            stripTitle.textContent = current.song.title;
-            const where = positionText(items, pageItems);
-            countText.textContent = where;
-            stripCount.textContent = where;
+        };
+        const paint = (): void => {
+            screen?.paint();
+            paintSteps();
         };
         for (const [index, entry] of pageRows.entries()) {
             const song = asSong(entry.song, data.updatedAt);
             const listKey = entry.item.transpose;
-            const bandKey = h('span', { class: 'perform__band-key' });
-            const bandOriginal = h('span', { class: 'perform__original', hidden: true });
             const reader = createReader(song, {
                 shift: listKey, keyPill: false, chords: chordsShown, second: index > 0,
                 onShift: () => paint(),
-                onKey: (key) => {
-                    bandKey.textContent = chordsShown ? key ?? '' : '';
-                    bandKey.hidden = bandKey.textContent === '';
-                    // Same as the bar: amber and the song's own key when the key on screen is not it. Read from the key given, not from
-                    // the reader: this runs while the reader is being made
-                    const own = keyOf(entry.song, 0, readNotation());
-                    const moved = !bandKey.hidden && own !== null && key !== own;
-                    bandKey.classList.toggle('is-moved', moved);
-                    bandOriginal.textContent = moved ? `(${own})` : '';
-                    bandOriginal.hidden = !moved;
-                    paint();
-                },
+                onKey: () => paint(),
             });
-            const band = h('div', { class: 'perform__band' }, h('small', {}, entry.part.name), h('strong', {}, entry.song.title), bandKey, bandOriginal);
-            squares.push({ row: entry, song, listKey, reader, element: h('div', { class: 'perform__pane' }, band, reader.stage) });
+            squares.push({ row: entry, song, listKey, reader });
         }
         // The tools of the lyrics are the selected song's: its size and display go in these slots
         const sizeSlot = h('div', { class: 'toolbar' });
@@ -428,40 +379,33 @@ export function startShared(root: HTMLElement, code: string): void {
         };
         // Notation, fit and columns are the visitor's own: the other square follows a change
         displaySlot.addEventListener('click', () => {
-            for (const [index, square] of squares.entries()) {
-                if (index !== focus) {
+            for (const square of squares) {
+                if (square !== selected()) {
                     square.reader.syncPrefs();
                 }
             }
+            paint();
         });
         for (const step of steps) {
             step.down.addEventListener('click', () => selected().reader.setShift(selected().reader.shift() - 1));
             step.up.addEventListener('click', () => selected().reader.setShift(selected().reader.shift() + 1));
             step.key.addEventListener('click', () => selected().reader.setShift(selected().listKey));
         }
-        bindTools();
-        paint();
-
-        const paintChords = (): void => {
-            chordsSwitch.setAttribute('aria-checked', String(chordsShown));
-            chordsSwitch.querySelector('.switch')?.classList.toggle('is-on', chordsShown);
-            paint();
-        };
         chordsSwitch.addEventListener('click', () => {
             chordsShown = !chordsShown;
             saveChords(chordsShown);
             for (const square of squares) {
                 square.reader.setChords(chordsShown);
             }
-            paintChords();
+            chordsSwitch.setAttribute('aria-checked', String(chordsShown));
+            chordsSwitch.querySelector('.switch')?.classList.toggle('is-on', chordsShown);
+            paint();
         });
 
         const print = (version: PrintVersion): void => {
             const { song, reader, row: current } = selected();
             printPlans([planSheet(song, { version, shift: reader.shift(), notation: readNotation(), part: current.part.name })], song.title).catch(() => undefined);
         };
-
-        // --- the bar: back to the list, where this song is, the neighbours and the tools ---
         const go = (n: number): void => {
             if (n < 1 || n > rows.length) {
                 return;
@@ -478,196 +422,80 @@ export function startShared(root: HTMLElement, code: string): void {
                 go(to.n);
             }
         };
-        const toolsButton = h('button', { type: 'button', class: 'perform__more pub-bar__tools', 'aria-label': 'Herramientas', 'aria-haspopup': 'dialog' }, icon('more', 22));
-        // The tools are a sheet like every other of the app: from the bottom with its handle on a phone, a floating menu from 900px
-        const toolsSheet = createSheet('Herramientas', () => {
-            const heard = listenableOf(selected().song);
-            const song = selected().song;
-            toolsSheet.body.replaceChildren(
-                h('h3', {}, 'Tono'), sheetStep.element,
-                h('h3', {}, 'Letra'), h('div', { class: 'pub-tools__lyrics' }, sizeSlot, displaySlot),
-                spaced(sheetList(
-                    ...(heard === null ? [] : [inBar(listenAction(heard, () => toolsSheet.close(() => listenSheet.open(song))))]),
-                    sheetAction('printer', 'Imprimir con acordes', () => {
-                        print('chords');
-                        toolsSheet.close();
-                    }),
-                    sheetAction('printer', 'Imprimir solo la letra', () => {
-                        print('lyrics');
-                        toolsSheet.close();
-                    }),
-                    chordsSwitch,
-                )),
-            );
-        }, { anchored: true });
-        toolsButton.addEventListener('click', () => toolsSheet.open(toolsButton));
-        // The same bar as when singing a list: the way back, the section and "Song • Key", the position that opens the songs, and "⋯" for the tools
-        const jumpButton = h('button', { type: 'button', class: 'perform__jump', 'aria-label': `Ir a otro canto. ${divided ? 'Cantos' : 'Canto'} ${row.n} de ${rows.length}` },
-            countText, icon('chevron-down', 16));
-        const bar = h('div', { class: 'pub-bar' },
-            ...(single ? [] : [h('a', { class: 'pub-bar__button', href: paths.shared(code), 'data-link': true, 'aria-label': `Volver al listado: ${data.title}` }, icon('arrow-left', 22))]),
-            h('span', { class: 'pub-bar__text' }, barPart, h('span', { class: 'pub-bar__line' }, barTitle, barKey, barOriginal)),
-            h('div', { class: 'perform__tone' }, barStep.element), listenSlot,
-            ...(single ? [] : [jumpButton]), toolsButton);
+        const back = single ? null : h('a', { class: 'perform__back', href: paths.shared(code), 'data-link': true, 'aria-label': `Volver al listado: ${data.title}` }, icon('arrow-left', 22));
 
-        // --- the squares: one stage alone, or two with a band each (side by side on a wide screen, one over the other otherwise) ---
-        const panesEl = h('div', { class: `perform__panes${divided ? ' is-split' : ''}`, 'data-layout': 'column' }, ...squares.map((square) => square.element));
-        const layoutObserver = new ResizeObserver(() => {
-            panesEl.dataset['layout'] = squaresLayout(panesEl.clientWidth, panesEl.clientHeight);
-        });
-        layoutObserver.observe(panesEl);
-        const select = (index: number): void => {
-            if (!divided || index === focus) {
-                return;
-            }
-            focus = index;
-            // The address names the selected song, so a reload returns to the same one
-            history.replaceState(null, '', paths.shared(code, selected().row.n));
-            for (const [at, square] of squares.entries()) {
-                square.element.classList.toggle('is-focus', at === focus);
-            }
-            bindTools();
-            paint();
-        };
-        for (const [index, square] of squares.entries()) {
-            square.element.classList.toggle('is-focus', divided && index === focus);
-            square.element.addEventListener('click', () => select(index));
-        }
-
-        // --- the position button: the songs of the list, to jump to one ---
-        const jumpSheet = createSheet('Cantos del listado', undefined, { anchored: true });
-        const songList = h('ul', { class: 'perform__songs' }, ...rows.map((entry) => {
-            const choice = h('button', { type: 'button', class: 'perform__song-choice' },
-                h('span', { class: 'perform__song-number' }, String(entry.n)),
-                h('span', {}, h('small', {}, entry.part.name), entry.song.title));
-            if (pageRows.some((onPage) => onPage.n === entry.n)) {
-                choice.setAttribute('aria-current', 'true');
-            }
-            choice.addEventListener('click', () => jumpSheet.close(() => {
+        screen = createSinging({
+            className: 'pub-song',
+            squares: squares.map((square): SingingSquare => ({
+                part: single ? (square.row.song.author === '' ? 'Canto compartido' : square.row.song.author) : square.row.part.name,
+                title: square.row.song.title,
+                marks: () => [],
+                song: square.song,
+                reader: square.reader,
+                stage: square.reader.stage,
+            })),
+            focus: Math.max(0, pageRows.findIndex((entry) => entry.n === row.n)),
+            back,
+            partIsAuthor: single,
+            position: single ? null : positionText(items, pageItems),
+            toolsLabel: 'Herramientas',
+            toolsTitle: 'Herramientas',
+            // The tools are a sheet like every other of the app: from the bottom with its handle on a phone, a floating menu from 900px
+            fillTools: (toolsSheet, _index, listenSheet) => {
+                const song = selected().song;
+                const heard = listenableOf(song);
+                toolsSheet.body.replaceChildren(
+                    h('h3', {}, 'Tono'), sheetStep.element,
+                    h('h3', {}, 'Letra'), h('div', { class: 'pub-tools__lyrics' }, sizeSlot, displaySlot),
+                    spaced(sheetList(
+                        ...(heard === null ? [] : [inBar(listenAction(heard, () => toolsSheet.close(() => listenSheet.open(song))))]),
+                        sheetAction('printer', 'Imprimir con acordes', () => {
+                            print('chords');
+                            toolsSheet.close();
+                        }),
+                        sheetAction('printer', 'Imprimir solo la letra', () => {
+                            print('lyrics');
+                            toolsSheet.close();
+                        }),
+                        chordsSwitch,
+                    )),
+                );
+            },
+            choicesHeading: 'Cantos del listado',
+            choices: () => rows.map((entry) => {
                 const onPage = pageRows.findIndex((candidate) => candidate.n === entry.n);
-                if (onPage >= 0) {
-                    select(onPage);
-                } else {
-                    go(entry.n);
-                }
-            }));
 
-            return h('li', {}, choice);
-        }));
-        jumpSheet.body.append(h('h3', {}, 'Cantos del listado'), songList);
-        jumpButton.addEventListener('click', jumpSheet.open);
-
-        // --- the page follows the finger from the first sideways move, as when singing a list ---
-        const slideEl = (): HTMLElement => (divided ? panesEl : (squares[0] as Square).reader.stage);
-        if (slideFrom !== null) {
-            slideEl().classList.add(`slide-in-${slideFrom}`);
-            slideFrom = null;
-        }
-        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        let start: { x: number; y: number } | null = null;
-        let axis: Axis | null = null;
-        const hasPageOn = (dx: number): boolean => pages[pageIndex + (dx < 0 ? 1 : -1)] !== undefined;
-        const place = (offset: number): void => {
-            const moving = slideEl();
-            moving.style.transition = 'none';
-            moving.style.transform = `translateX(${offset}px)`;
-            moving.style.opacity = String(1 - Math.min(Math.abs(offset) / moving.clientWidth, 1) * 0.6);
-        };
-        const settle = (offset: number, opacity: number, then?: () => void): void => {
-            const moving = slideEl();
-            moving.style.transition = reduceMotion ? 'none' : `transform ${EXIT_TIME}ms ease-out, opacity ${EXIT_TIME}ms ease-out`;
-            moving.style.transform = offset === 0 ? '' : `translateX(${offset}px)`;
-            moving.style.opacity = opacity === 1 ? '' : String(opacity);
-            if (then !== undefined) {
-                setTimeout(then, reduceMotion ? 0 : EXIT_TIME);
-            }
-        };
-        panesEl.addEventListener('touchstart', (event) => {
-            const touch = event.touches[0];
-            start = event.touches.length === 1 && touch !== undefined ? { x: touch.clientX, y: touch.clientY } : null;
-            axis = null;
-        }, { passive: true });
-        panesEl.addEventListener('touchmove', (event) => {
-            const touch = event.touches[0];
-            if (start === null || touch === undefined) {
-                return;
-            }
-            const dx = touch.clientX - start.x;
-            axis ??= swipeAxis(dx, touch.clientY - start.y);
-            if (axis === 'x') {
-                slideEl().classList.remove('slide-in-next', 'slide-in-previous');
-                place(dragOffset(dx, hasPageOn(dx)));
-            }
-        }, { passive: true });
-        panesEl.addEventListener('touchcancel', () => {
-            start = null;
-            if (axis === 'x') {
-                settle(0, 1);
-            }
-            axis = null;
-        }, { passive: true });
-        panesEl.addEventListener('touchend', (event) => {
-            const touch = event.changedTouches[0];
-            if (start === null || touch === undefined) {
-                return;
-            }
-            const dx = touch.clientX - start.x;
-            const dy = touch.clientY - start.y;
-            start = null;
-            axis = null;
-            if (isSwipe(dx, dy) && hasPageOn(dx)) {
-                settle(Math.sign(dx) * panesEl.clientWidth * EXIT_DISTANCE, 0, () => goPage(dx < 0 ? 1 : -1));
-            } else {
-                settle(0, 1);
-            }
-        }, { passive: true });
-
-        // --- the bar folds to a thin strip (the title, the key, the position) while the lyrics scroll down, as when singing a list;
-        // a divided page keeps it open ---
-        const strip = h('button', { type: 'button', class: 'pub-strip', 'aria-label': 'Mostrar la barra' }, stripTitle, stripKey, stripOriginal, ...(single ? [] : [stripCount]));
-        strip.inert = true;
-        const chrome = h('div', { class: 'pub-chrome' }, bar, strip);
-        let barFold: FoldState = { folded: false, anchor: 0 };
-        const setFolded = (folded: boolean): void => {
-            chrome.classList.toggle('is-folded', folded);
-            bar.inert = folded;
-            strip.inert = !folded;
-            if (folded && toolsSheet.isOpen()) {
-                toolsSheet.close();
-            }
-        };
-        const lone = (squares[0] as Square).reader.stage;
-        if (!divided) {
-            lone.addEventListener('scroll', () => {
-                const next = nextFold(barFold, lone.scrollTop, barFoldPoint());
-                if (next.folded !== barFold.folded) {
-                    setFolded(next.folded);
-                }
-                barFold = next;
-            }, { passive: true });
-            strip.addEventListener('click', () => {
-                setFolded(false);
-                barFold = { folded: false, anchor: lone.scrollTop };
-            });
-        }
+                return { n: entry.n, part: entry.part.name, title: entry.song.title, marks: [], onPage: onPage >= 0 ? onPage : null };
+            }),
+            hasPage: (by) => pages[pageIndex + by] !== undefined,
+            goPage,
+            goTo: go,
+            onSelect: () => {
+                // The address names the selected song, so a reload returns to the same one
+                history.replaceState(null, '', paths.shared(code, selected().row.n));
+                bindTools();
+                paintSteps();
+            },
+            keyShown: () => chordsShown,
+            today: () => false,
+            tone: () => barStep.element,
+            slideFrom,
+            exitTime: EXIT_TIME,
+            exitDistance: EXIT_DISTANCE,
+        });
+        slideFrom = null;
+        const singing = screen;
+        bindTools();
         paint();
 
-        show(h('div', { class: `perform pub-song${divided ? ' is-divided' : ''}` }, panesEl, chrome, toolsSheet.element, jumpSheet.element, listenSheet.element));
+        show(singing.element);
         // After `show`, which clears what belonged to the screen before
-        // The arrow keys leave the song alone while the list of songs is open
+        // The arrow keys leave the song alone while a sheet of the screen is open
         navigate = {
-            previous: () => !jumpSheet.isOpen() && goPage(-1),
-            next: () => !jumpSheet.isOpen() && goPage(1),
+            previous: () => !singing.sheetOpen() && goPage(-1),
+            next: () => !singing.sheetOpen() && goPage(1),
         };
-        dispose = () => {
-            layoutObserver.disconnect();
-            for (const square of squares) {
-                square.reader.dispose();
-            }
-            jumpSheet.release();
-            toolsSheet.release();
-            listenSheet.release();
-        };
+        dispose = () => singing.dispose();
     };
 
     /** The page the address asks for: the list, or one of its songs when the lyrics are shared */
