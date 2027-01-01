@@ -3284,12 +3284,25 @@ body {
     color: var(--accent);
 }
 
-/* "(Re)" after the key when it is not the song's own: quiet grey, as in the rows of the list (the owner asked on 2026-12-30) */
+/*
+ * "(Re)" after the key when it is not the song's own: quiet grey, as in the rows of the list (the owner asked on 2026-12-30).
+ * Its rows part the two with one space, so here the flex gap of each bar is taken back down to about a space (the owner, 2027-01-01).
+ */
 .perform__original {
     flex: none;
-    margin-left: 0.3rem;
     color: var(--muted);
     font-weight: 400;
+}
+
+.perform__title .perform__song > .perform__original,
+.perform__band > .perform__original,
+.pub-bar__line > .perform__original {
+    margin-left: calc(0.25em - 0.5rem);
+}
+
+.perform__strip > .perform__original,
+.pub-strip > .perform__original {
+    margin-left: calc(0.25em - 0.6rem);
 }
 
 @media (max-width: 599px) {
