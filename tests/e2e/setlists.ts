@@ -257,6 +257,7 @@ try {
     // The bar says "Song • Key"; the head of the song (title, author, key) is not repeated under it
     assert.equal(await page.locator('.perform__song-key').innerText(), 'Do');
     assert.equal(await page.locator('.perform__full .perform__original').isVisible(), false, 'no parentheses in the song\'s own key');
+    assert.equal(await page.locator('.perform__song-key.is-moved').count(), 0, 'the song\'s own key stays blue');
     assert.equal(await page.locator('.perform__song').innerText().then((text) => text.replace(/\s+/g, ' ')), 'Abrimos la puerta Do Borrador');
     assert.equal(await page.locator('.song-head h2, .song-head .by, .song-head .chip').count(), 0, 'no title, author or key in the body');
     await noTypedIcons(page, 'singing');
@@ -593,6 +594,8 @@ try {
     assert.deepEqual(await chords(page), ['Sol#', 'Re#']);
     // Not the song's own key any more: the bar says where it started from, in parentheses, as the rows of the list do
     assert.match(await page.locator('.perform__full .perform__original').innerText(), /\(Sol\)$/, 'the song\'s own key beside the moved one');
+    assert.equal(await page.locator('.perform__full .perform__song-key.is-moved').count(), 1, 'a key saved in the list is amber too');
+    assert.equal(await page.locator('.perform__dock').isVisible(), false, 'no dock: the key is saved, not only for today');
     const afterShift = await serverWhen(page, (data) =>
         data.setlists[0]?.items.find((item) => item.part === 'comunion' && item.note === '')?.transpose === 1);
     assert.equal(afterShift.setlists[0]?.items.length, 3);

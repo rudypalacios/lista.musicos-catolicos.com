@@ -47,7 +47,8 @@ function markListenInBar(option: HTMLElement): HTMLElement {
 
 /**
  * "(Re)" beside the key when it is not the song's own, as in the rows of the list (the owner asked on 2026-12-30): the key on
- * screen alone does not say the song was moved. Empty when it is the song's own key or the song has none.
+ * screen alone does not say the song was moved. The key itself is amber then (`is-moved`, the owner chose it on 2027-01-01:
+ * amber is a change of key, saved in the list or only for today; the dock tells today's apart). Empty when it is the song's own key or the song has none.
  */
 function originalText(pane: Pick<Pane, 'original' | 'shiftNow'>): string {
     return pane.original !== null && pane.shiftNow() !== 0 ? `(${pane.original})` : '';
@@ -209,11 +210,13 @@ export async function performView(app: App, navigate: Navigate, setlist: Setlist
         barKey.textContent = pane.key ?? '';
         barKey.hidden = pane.key === null;
         barKey.classList.toggle('is-today', pane.changed());
+        barKey.classList.toggle('is-moved', pane.shiftNow() !== 0);
         showOriginal(barOriginal, pane);
         barTag.replaceChildren(...(pane.song === undefined ? [] : draftTag(pane.song)));
         stripName.textContent = title;
         stripKey.textContent = pane.key ?? '';
         stripKey.classList.toggle('is-today', pane.changed());
+        stripKey.classList.toggle('is-moved', pane.shiftNow() !== 0);
         showOriginal(stripOriginal, pane);
         stripTag.replaceChildren(...(pane.song === undefined ? [] : draftTag(pane.song)));
         const where = positionText(order, page);
@@ -308,6 +311,7 @@ export async function performView(app: App, navigate: Navigate, setlist: Setlist
         pane.shiftNow = () => reader.shift();
         pane.mark = () => {
             bandKey.classList.toggle('is-today', pane.changed());
+            bandKey.classList.toggle('is-moved', pane.shiftNow() !== 0);
             showOriginal(bandOriginal, pane);
             dockKey.classList.toggle('is-today', pane.changed());
             if (panes[focus] === pane) {
