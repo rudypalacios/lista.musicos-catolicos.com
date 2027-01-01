@@ -3202,8 +3202,9 @@ body {
     font-weight: 700;
 }
 
-/* A key set only for today: amber, like a key that is not the song's own */
-.perform__strip-key.is-today {
+/* A key that is not the song's own, saved in the list or only for today: amber, as in the rows of the list (the owner, 2027-01-01) */
+.perform__strip-key.is-today,
+.perform__strip-key.is-moved {
     color: var(--warn);
 }
 
@@ -3283,8 +3284,17 @@ body {
     color: var(--accent);
 }
 
+/* "(Re)" after the key when it is not the song's own: quiet grey, as in the rows of the list (the owner asked on 2026-12-30) */
+.perform__original {
+    flex: none;
+    margin-left: 0.3rem;
+    color: var(--muted);
+    font-weight: 400;
+}
+
 @media (max-width: 599px) {
-    .perform__song-key.has-listen {
+    .perform__song-key.has-listen,
+    .perform__original.has-listen {
         display: none;
     }
 }
@@ -3404,7 +3414,8 @@ body {
     font-weight: 700;
 }
 
-.perform__band-key.is-today {
+.perform__band-key.is-today,
+.perform__band-key.is-moved {
     color: var(--warn);
 }
 
@@ -3537,7 +3548,8 @@ body {
     border-radius: 50%;
 }
 
-.perform__song-key.is-today {
+.perform__song-key.is-today,
+.perform__song-key.is-moved {
     color: var(--warn);
 }
 
