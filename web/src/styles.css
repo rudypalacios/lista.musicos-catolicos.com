@@ -3295,13 +3295,11 @@ body {
 }
 
 .perform__title .perform__song > .perform__original,
-.perform__band > .perform__original,
-.pub-bar__line > .perform__original {
+.perform__band > .perform__original {
     margin-left: calc(0.25em - 0.5rem);
 }
 
-.perform__strip > .perform__original,
-.pub-strip > .perform__original {
+.perform__strip > .perform__original {
     margin-left: calc(0.25em - 0.6rem);
 }
 
@@ -3573,6 +3571,12 @@ body {
     text-transform: uppercase;
 }
 
+/* A single shared song has its author there, not a section: written as it is */
+.perform__title small.is-author {
+    letter-spacing: normal;
+    text-transform: none;
+}
+
 .perform__progress {
     position: absolute;
     top: 0;
@@ -3769,8 +3773,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
     .perform__chrome,
-    .pub-chrome,
-    .pub-strip,
     .perform__full,
     .perform__strip,
     .sheet,
@@ -5079,141 +5081,9 @@ button.button.pub-print__more {
     z-index: 30;
 }
 
-/* The bar floats over the lyrics (so folding it never moves them) and folds to a strip while they scroll down, as when singing a list */
-.pub-chrome {
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
-    z-index: 4;
-    height: var(--perform-bar);
-    overflow: hidden;
-    background: var(--bg);
-    border-bottom: 1px solid var(--line);
-    transition: height 200ms ease-out;
-}
-
-.pub-chrome.is-folded {
-    height: 1.75rem;
-}
-
-.pub-chrome .pub-bar,
-.pub-strip {
-    position: absolute;
-    inset: 0;
-    transition: opacity 150ms;
-}
-
-.pub-chrome.is-folded .pub-bar,
-.pub-strip[inert] {
-    opacity: 0;
-    pointer-events: none;
-}
-
-.pub-strip {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    width: 100%;
-    height: 1.75rem;
-    min-height: 0;
-    padding: 0 0.75rem;
-    color: var(--muted);
-    background: none;
-    border: 0;
-    font: inherit;
-    font-size: 0.85rem;
-    text-align: left;
-    cursor: pointer;
-}
-
-.pub-strip strong {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
+/* The way back of the bar: ".pub a" paints links in the accent, the bar's buttons keep the text colour as when singing a list */
+.pub .perform__back {
     color: var(--text);
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.pub-strip__key {
-    color: var(--accent);
-    font-weight: 700;
-}
-
-.pub-strip__key.is-changed,
-.pub-strip__key.is-moved {
-    color: var(--warn);
-}
-
-.pub-strip__count {
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-}
-
-.pub-bar {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 0.25rem;
-    min-height: var(--perform-bar);
-    padding: 0 0.4rem;
-    border-bottom: 1px solid var(--line);
-}
-
-.pub .pub-bar__button {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    min-width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    color: var(--text);
-    background: none;
-    border: 0;
-}
-
-.pub-bar__button:disabled {
-    color: var(--disabled);
-}
-
-.pub-bar__text {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-    line-height: 1.15;
-}
-
-.pub-bar__line {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    min-width: 0;
-}
-
-.pub-bar__text small.is-part {
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-}
-
-.pub-bar__text b {
-    min-width: 0;
-    overflow: hidden;
-    font-family: var(--font-display);
-    font-size: 0.95rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.pub-bar__text small {
-    overflow: hidden;
-    color: var(--muted);
-    font-size: 0.7rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 /* The bar already says which song this is: the lyrics start at the top of the screen */

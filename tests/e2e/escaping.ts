@@ -153,7 +153,7 @@ try {
     await visitor.goto(url);
     await visitor.locator('.song-sheet .ch').first().waitFor();
     literal(await look(visitor, '.song-sheet'), 'the shared page');
-    assert.equal(await visitor.locator('.pub-bar__text b').textContent(), TITLE, 'the title of the link is shown as written');
+    assert.equal(await visitor.locator('.perform__song-name').textContent(), TITLE, 'the title of the link is shown as written');
     const preview = await (await fetch(url)).text();
     assert.ok(!preview.includes('<b>T</b>') && !preview.includes('onerror=window'), 'the preview a chat app reads has no tag in it');
     pass('the page of a shared link shows it as written, and the preview a chat app reads is escaped');

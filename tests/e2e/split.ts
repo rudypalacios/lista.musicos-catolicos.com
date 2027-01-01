@@ -175,16 +175,16 @@ try {
     await visitor.goto(`${BASE}/c/${code}/2`);
     await visitor.locator('.perform__panes.is-split').waitFor();
     assert.deepEqual(await bands(visitor), ['Dos', 'Tres']);
-    assert.equal(await visitor.locator('.pub-bar__line b').innerText(), 'Dos', 'the bar speaks of the selected song');
+    assert.equal(await visitor.locator('.perform__song-name').innerText(), 'Dos', 'the bar speaks of the selected song');
     assert.equal(await visitor.locator('.perform__jump').innerText(), '2–3/4');
     assert.equal(await visitor.locator('.perform__panes').getAttribute('data-layout'), 'row');
     await visitor.locator('.perform__pane').nth(1).locator('.stage').click();
-    assert.equal(await visitor.locator('.pub-bar__line b').innerText(), 'Tres');
+    assert.equal(await visitor.locator('.perform__song-name').innerText(), 'Tres');
     assert.ok(visitor.url().endsWith(`/c/${code}/3`), 'the address names the selected song');
     // The key tool answers to the selected square only
     const visitorBefore = await visitor.locator('.perform__pane .song-sheet .ch').allTextContents();
     // This window is wide (900px up): the "− key +" is in the bar, as in singing a list, and it answers to the selected square
-    await visitor.locator('.pub-bar').getByRole('button', { name: 'Subir medio tono' }).click();
+    await visitor.locator('.perform__full').getByRole('button', { name: 'Subir medio tono' }).click();
     const visitorAfter = await visitor.locator('.perform__pane .song-sheet .ch').allTextContents();
     assert.equal(visitorAfter[0], visitorBefore[0]);
     assert.notEqual(visitorAfter[1], visitorBefore[1]);
