@@ -116,6 +116,12 @@ try {
     await visitor.setViewportSize({ width: 390, height: 844 });
     const subLine = await visitor.locator('.pub-page .item').first().locator('.item__sub').textContent();
     assert.match(subLine ?? '', /Ana Pérez · .*Re/, 'the author and the key share a line, as in the app');
+    // A key that is not the song's own: amber, and the song's own after it in parentheses, as inside a list in the app
+    const moved = visitor.locator('.pub-page .item').first();
+    assert.equal(await moved.locator('.item__key.is-changed').count(), 1, 'the moved key is amber');
+    assert.match(await moved.locator('.item__original').textContent() ?? '', /\(Do\)$/, 'the song\'s own key in parentheses');
+    const own = visitor.locator('.pub-page .item').nth(1);
+    assert.equal(await own.locator('.item__key.is-changed, .item__original').count(), 0, 'the song\'s own key stays blue, with nothing after it');
     const heights = await visitor.evaluate(() => Array.from(document.querySelectorAll('.pub-page .item')).map((item) => Math.round(item.getBoundingClientRect().height)));
     assert.ok(heights.every((height) => height >= 72), `rows are at least 4.5rem high: ${heights.join(', ')}`);
     assert.equal(await visitor.locator('.pub-page .button--primary').textContent(), 'Cantar', '"Cantar" is in the row of the count');

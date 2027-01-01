@@ -228,10 +228,17 @@ export function startShared(root: HTMLElement, code: string): void {
             const list = h('ul', { class: 'items' });
             for (const row of group.rows) {
                 const key = data.withLyrics ? keyOf(row.song, row.item.transpose, notation) : null;
+                // As inside a list in the app (the owner asked on 2027-01-01): a key that is not the song's own in amber, the song's own
+                // after it in grey in parentheses. The song's own key is read from the lyrics the visitor already has, so nothing new is shared
+                const own = key === null || same(row.item.transpose, 0) ? null : keyOf(row.song, 0, notation);
+                const keyLabel = key === null ? [] : [
+                    h('span', { class: own === null ? 'item__key' : 'item__key is-changed' }, h('span', { class: 'sr-only' }, 'Tono '), key),
+                    ...(own === null ? [] : [' ', h('span', { class: 'item__original' }, h('span', { class: 'sr-only' }, 'Tono original '), `(${own})`)]),
+                ];
                 const sub = [
                     ...(row.song.author === '' ? [] : [row.song.author]),
-                    ...(key === null ? [] : [h('span', { class: 'item__key' }, h('span', { class: 'sr-only' }, 'Tono '), key)]),
-                ].flatMap((part, index) => (index === 0 ? [part] : [' · ', part]));
+                    ...(keyLabel.length === 0 ? [] : [keyLabel]),
+                ].flatMap((part, index) => (index === 0 ? [part] : [' · ', part])).flat();
                 const lines = [h('span', { class: 'item__title' }, row.song.title), ...(sub.length === 0 ? [] : [h('span', { class: 'item__sub' }, ...sub)])];
                 // Touching a song opens it when its lyrics are shared; otherwise the row only says what is in the list
                 const open = data.withLyrics
@@ -319,7 +326,9 @@ export function startShared(root: HTMLElement, code: string): void {
         const chordsSwitch = h('button', { type: 'button', class: 'pub-tools__switch', role: 'switch', 'aria-checked': String(chordsShown) },
             h('span', {}, 'Acordes'), h('span', { class: chordsShown ? 'switch is-on' : 'switch', 'aria-hidden': 'true' }));
         const stripKey = h('span', { class: 'pub-strip__key' });
+        const stripOriginal = h('span', { class: 'perform__original', hidden: true });
         const barKey = h('span', { class: 'perform__song-key' });
+        const barOriginal = h('span', { class: 'perform__original', hidden: true });
         // "− key +" as the app draws it. Two of them: one in the bar (from 900px) and one in the tools sheet (always); both do the same
         const steps = [0, 1].map(() => {
             const down = h('button', { type: 'button', 'aria-label': 'Bajar medio tono' }, icon('minus', 20));
@@ -356,11 +365,20 @@ export function startShared(root: HTMLElement, code: string): void {
             const heard = listenableOf(selected().song);
             barKey.classList.toggle('has-listen', heard !== null);
             listenSlot.replaceChildren(...(heard === null ? [] : [listenButton(heard, '', () => listenSheet.open(selected().song), 'perform__more perform__listen')]));
+            // Amber when the key on screen is not the song's own (the list's or the visitor's), with the song's own in grey after it, as the
+            // app does while singing (the owner asked on 2027-01-01). The − key + below still marks a move off the list's key
+            const moved = !same(reader.shift(), 0);
+            const own = chordsShown && name !== null && moved ? reader.keyName(0) : null;
+            for (const original of [stripOriginal, barOriginal]) {
+                original.replaceChildren(...(own === null ? [] : [h('span', { class: 'sr-only' }, 'Tono original '), `(${own})`]));
+                original.hidden = own === null;
+            }
+            barOriginal.classList.toggle('has-listen', heard !== null);
             stripKey.textContent = chordsShown ? name ?? '' : '';
-            stripKey.classList.toggle('is-changed', changed);
+            stripKey.classList.toggle('is-changed', moved);
             barKey.textContent = chordsShown ? name ?? '' : '';
             barKey.hidden = barKey.textContent === '';
-            barKey.classList.toggle('is-today', changed);
+            barKey.classList.toggle('is-moved', moved);
             // A song with no chords has no key to move. Moved off the list's key: amber and a way back (touching the key), so it is
             // clear the chords are not the list's
             for (const step of steps) {
@@ -381,16 +399,24 @@ export function startShared(root: HTMLElement, code: string): void {
             const song = asSong(entry.song, data.updatedAt);
             const listKey = entry.item.transpose;
             const bandKey = h('span', { class: 'perform__band-key' });
+            const bandOriginal = h('span', { class: 'perform__original', hidden: true });
             const reader = createReader(song, {
                 shift: listKey, keyPill: false, chords: chordsShown, second: index > 0,
                 onShift: () => paint(),
                 onKey: (key) => {
                     bandKey.textContent = chordsShown ? key ?? '' : '';
                     bandKey.hidden = bandKey.textContent === '';
+                    // Same as the bar: amber and the song's own key when the key on screen is not it. Read from the key given, not from
+                    // the reader: this runs while the reader is being made
+                    const own = keyOf(entry.song, 0, readNotation());
+                    const moved = !bandKey.hidden && own !== null && key !== own;
+                    bandKey.classList.toggle('is-moved', moved);
+                    bandOriginal.textContent = moved ? `(${own})` : '';
+                    bandOriginal.hidden = !moved;
                     paint();
                 },
             });
-            const band = h('div', { class: 'perform__band' }, h('small', {}, entry.part.name), h('strong', {}, entry.song.title), bandKey);
+            const band = h('div', { class: 'perform__band' }, h('small', {}, entry.part.name), h('strong', {}, entry.song.title), bandKey, bandOriginal);
             squares.push({ row: entry, song, listKey, reader, element: h('div', { class: 'perform__pane' }, band, reader.stage) });
         }
         // The tools of the lyrics are the selected song's: its size and display go in these slots
@@ -480,7 +506,7 @@ export function startShared(root: HTMLElement, code: string): void {
             countText, icon('chevron-down', 16));
         const bar = h('div', { class: 'pub-bar' },
             ...(single ? [] : [h('a', { class: 'pub-bar__button', href: paths.shared(code), 'data-link': true, 'aria-label': `Volver al listado: ${data.title}` }, icon('arrow-left', 22))]),
-            h('span', { class: 'pub-bar__text' }, barPart, h('span', { class: 'pub-bar__line' }, barTitle, barKey)),
+            h('span', { class: 'pub-bar__text' }, barPart, h('span', { class: 'pub-bar__line' }, barTitle, barKey, barOriginal)),
             h('div', { class: 'perform__tone' }, barStep.element), listenSlot,
             ...(single ? [] : [jumpButton]), toolsButton);
 
@@ -598,7 +624,7 @@ export function startShared(root: HTMLElement, code: string): void {
 
         // --- the bar folds to a thin strip (the title, the key, the position) while the lyrics scroll down, as when singing a list;
         // a divided page keeps it open ---
-        const strip = h('button', { type: 'button', class: 'pub-strip', 'aria-label': 'Mostrar la barra' }, stripTitle, stripKey, ...(single ? [] : [stripCount]));
+        const strip = h('button', { type: 'button', class: 'pub-strip', 'aria-label': 'Mostrar la barra' }, stripTitle, stripKey, stripOriginal, ...(single ? [] : [stripCount]));
         strip.inert = true;
         const chrome = h('div', { class: 'pub-chrome' }, bar, strip);
         let barFold: FoldState = { folded: false, anchor: 0 };
